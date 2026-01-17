@@ -17,6 +17,25 @@
 
 ---
 
+## Why NoVidiaApp?
+
+Tired of the NVIDIA App and GeForce Experience?
+
+| NVIDIA App Problem | NoVidiaApp Solution |
+|-------------------|---------------------|
+| **3-15% FPS loss** from Game Filters enabled by default | No overlay, no filters, no performance impact |
+| **DLSS whitelist restrictions** block features on non-approved games | Apply DLSS overrides to ANY game, no whitelist |
+| **Telemetry services** collecting hardware/software/usage data | Zero telemetry, zero data collection, fully offline |
+| **Bloated 500MB+ install** with background services | Single portable executable, no services, no install |
+| **Settings don't persist** or conflict between App/NVCP/Inspector | Direct NvAPI access, settings actually stick |
+| **Overlay causes crashes** and recording failures | No overlay at all |
+| **Forced driver updates** through Windows Update breaking systems | You control when and what to update |
+| **Missing Control Panel features** in the "unified" App | Access driver settings the NVIDIA App hides from you |
+
+NoVidiaApp talks directly to your driver through NvAPI. No middleman, no bloat, no telemetry.
+
+---
+
 ## Features
 
 ### Global Profile Settings
@@ -141,8 +160,6 @@ NoVidiaApp/
 ---
 
 ## Contributing
-
-See `AGENTS.md` for technical guidance and architecture rules.
 
 1. Fork the repository
 2. Create a feature branch
