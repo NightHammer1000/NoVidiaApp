@@ -1,0 +1,130 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NoVidiaApp.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+             x:Class="NoVidiaApp.Views.AboutView"
+             x:DataType="vm:AboutViewModel">
+
+    <Design.DataContext>
+        <vm:AboutViewModel/>
+    </Design.DataContext>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="32" MaxWidth="600" HorizontalAlignment="Center" Margin="0,48,0,48">
+            
+            <!-- App Logo and Name -->
+            <StackPanel Spacing="16" HorizontalAlignment="Center">
+                <Border CornerRadius="24" 
+                        Background="{StaticResource SurfaceElevatedBrush}"
+                        BoxShadow="{StaticResource ShadowLarge}"
+                        Padding="24">
+                    <Image Source="/Assets/app-icon.png" Width="96" Height="96" 
+                           RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                </Border>
+                
+                <StackPanel Spacing="4" HorizontalAlignment="Center">
+                    <TextBlock Text="{Binding AppName}" Classes="h1" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding AppVersion}" Classes="secondary" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Description -->
+            <TextBlock Text="{Binding Description}" 
+                       Classes="secondary" 
+                       HorizontalAlignment="Center"
+                       TextAlignment="Center"/>
+
+            <!-- Action Buttons -->
+            <StackPanel Spacing="16" HorizontalAlignment="Center">
+                
+                <!-- Ko-fi Button -->
+                <Button Command="{Binding OpenKofiCommand}" 
+                        Classes="primary"
+                        HorizontalAlignment="Stretch"
+                        Padding="24,14">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBlock Text="☕" FontSize="20"/>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Support on Ko-fi" FontWeight="SemiBold"/>
+                            <TextBlock Text="Buy me a coffee!" FontSize="11" Opacity="0.7"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Button>
+
+                <!-- GitHub Button -->
+                <Button Command="{Binding OpenGitHubCommand}" 
+                        Classes="secondary"
+                        HorizontalAlignment="Stretch"
+                        Padding="24,14">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <!-- GitHub icon -->
+                        <PathIcon Data="M12,2A10,10 0 0,0 2,12C2,16.42 4.87,20.17 8.84,21.5C9.34,21.58 9.5,21.27 9.5,21C9.5,20.77 9.5,20.14 9.5,19.31C6.73,19.91 6.14,17.97 6.14,17.97C5.68,16.81 5.03,16.5 5.03,16.5C4.12,15.88 5.1,15.9 5.1,15.9C6.1,15.97 6.63,16.93 6.63,16.93C7.5,18.45 8.97,18 9.54,17.76C9.63,17.11 9.89,16.67 10.17,16.42C7.95,16.17 5.62,15.31 5.62,11.5C5.62,10.39 6,9.5 6.65,8.79C6.55,8.54 6.2,7.5 6.75,6.15C6.75,6.15 7.59,5.88 9.5,7.17C10.29,6.95 11.15,6.84 12,6.84C12.85,6.84 13.71,6.95 14.5,7.17C16.41,5.88 17.25,6.15 17.25,6.15C17.8,7.5 17.45,8.54 17.35,8.79C18,9.5 18.38,10.39 18.38,11.5C18.38,15.32 16.04,16.16 13.81,16.41C14.17,16.72 14.5,17.33 14.5,18.26C14.5,19.6 14.5,20.68 14.5,21C14.5,21.27 14.66,21.59 15.17,21.5C19.14,20.16 22,16.42 22,12A10,10 0 0,0 12,2Z"
+                                  Width="20" Height="20"/>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="View on GitHub" FontWeight="SemiBold"/>
+                            <TextBlock Text="Source code &amp; releases" FontSize="11" Opacity="0.7"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Button>
+
+            </StackPanel>
+
+            <!-- Info Cards -->
+            <Border Classes="card" Padding="24" CornerRadius="16">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="About" Classes="h3"/>
+                    
+                    <TextBlock TextWrapping="Wrap" Classes="secondary" LineHeight="22">
+NoVidiaApp is a free and open-source NVIDIA GPU control center. It provides an easy-to-use interface for managing driver profiles, updating drivers, and configuring DLSS settings - all without the bloat of GeForce Experience.
+                    </TextBlock>
+
+                    <StackPanel Spacing="8" Margin="0,8,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="•" Foreground="{StaticResource AccentBrush}"/>
+                            <TextBlock Text="Manage global and per-game driver settings" Classes="secondary"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="•" Foreground="{StaticResource AccentBrush}"/>
+                            <TextBlock Text="Check and download driver updates" Classes="secondary"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="•" Foreground="{StaticResource AccentBrush}"/>
+                            <TextBlock Text="Configure DLSS overrides and presets" Classes="secondary"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="•" Foreground="{StaticResource AccentBrush}"/>
+                            <TextBlock Text="Auto-detect games from Steam, Epic, GOG" Classes="secondary"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Credits -->
+            <Border Classes="card" Padding="24" CornerRadius="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Credits" Classes="h3"/>
+                    
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="NvAPIWrapper" Classes="secondary"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="falahati" Opacity="0.6"/>
+                        
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Avalonia UI" Classes="secondary"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="AvaloniaUI Team" Opacity="0.6"/>
+                        
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="CommunityToolkit.Mvvm" Classes="secondary"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="Microsoft" Opacity="0.6"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Copyright -->
+            <TextBlock Text="{Binding Copyright}" 
+                       Classes="caption" 
+                       HorizontalAlignment="Center"
+                       Opacity="0.5"/>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

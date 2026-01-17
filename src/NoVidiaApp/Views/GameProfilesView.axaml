@@ -1,0 +1,264 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:NoVidiaApp.ViewModels"
+             xmlns:models="using:NoVidiaApp.Core.Models"
+             xmlns:controls="using:NoVidiaApp.Controls"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="700"
+             x:Class="NoVidiaApp.Views.GameProfilesView"
+             x:DataType="vm:GameProfilesViewModel"
+             x:CompileBindings="False">
+
+    <Grid ColumnDefinitions="320,*">
+        
+        <!-- Left Panel: Profile List -->
+        <Border Grid.Column="0" 
+                Background="{StaticResource SurfaceBrush}" 
+                CornerRadius="8,0,0,8"
+                Margin="0,0,1,0">
+            <Grid RowDefinitions="Auto,Auto,*,Auto">
+                
+                <!-- Header -->
+                <StackPanel Grid.Row="0" Margin="16,16,16,12">
+                    <TextBlock Classes="subheading" Text="Game Profiles" />
+                    <TextBlock Classes="secondary caption" Margin="0,4,0,0">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="{}{0:N0} profiles ({1:N0} shown)">
+                                <Binding Path="TotalProfileCount" />
+                                <Binding Path="FilteredProfileCount" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                </StackPanel>
+
+                <!-- Search Box -->
+                <Grid Grid.Row="1" Margin="16,0,16,12" ColumnDefinitions="*,Auto,Auto">
+                    <TextBox Grid.Column="0"
+                             Text="{Binding SearchText, Mode=TwoWay}"
+                             Watermark="Search profiles..."
+                             VerticalContentAlignment="Center" />
+                    <Button Grid.Column="1" 
+                            Classes="icon" 
+                            Command="{Binding ClearSearchCommand}"
+                            IsVisible="{Binding SearchText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                            ToolTip.Tip="Clear search"
+                            Margin="4,0,0,0">
+                        <PathIcon Data="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" Width="12" Height="12" />
+                    </Button>
+
+                    <!-- Add Game Button -->
+                    <Button Grid.Column="2" 
+                            x:Name="AddGameButton"
+                            Classes="icon"
+                            ToolTip.Tip="Add manual game profile"
+                            Margin="8,0,0,0">
+                        <PathIcon Data="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z" Width="14" Height="14" />
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedRight">
+                                <StackPanel Spacing="12" Width="300">
+                                    <TextBlock Text="Add Game Profile" Classes="subheading" />
+                                    <TextBox Text="{Binding NewGameName}" Watermark="Profile Name (e.g. My Game)" />
+                                    <TextBox Text="{Binding NewGameExePath}" Watermark="Executable Path (e.g. C:\Games\game.exe)" />
+                                    
+                                    <TextBlock Text="{Binding AddGameErrorMessage}" 
+                                               Foreground="{StaticResource ErrorBrush}" 
+                                               FontSize="12"
+                                               TextWrapping="Wrap"
+                                               IsVisible="{Binding AddGameErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                                    <Grid ColumnDefinitions="*,*">
+                                        <Button Content="Cancel" 
+                                                Classes="secondary" 
+                                                HorizontalAlignment="Stretch"
+                                                Margin="0,0,4,0"
+                                                Click="CloseFlyout_Click" />
+                                        <Button Grid.Column="1" 
+                                                Content="Add Profile" 
+                                                Command="{Binding AddGameCommand}" 
+                                                HorizontalAlignment="Stretch"
+                                                Classes="primary"
+                                                Margin="4,0,0,0" />
+                                    </Grid>
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                </Grid>
+
+                <!-- Profile List with Virtualization -->
+                <Border Grid.Row="2" IsVisible="{Binding !IsLoading}">
+                    <ListBox ItemsSource="{Binding Profiles}"
+                             SelectedItem="{Binding SelectedProfile}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:ProfileSummary">
+                                <Grid ColumnDefinitions="*,Auto" Margin="4,2">
+                                    <TextBlock Grid.Column="0" 
+                                               Text="{Binding Name}" 
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                                        <Border IsVisible="{Binding IsPredefined}"
+                                                Background="{StaticResource SurfaceElevatedBrush}"
+                                                CornerRadius="4"
+                                                Padding="6,2">
+                                            <TextBlock Text="NVIDIA" 
+                                                       FontSize="10" 
+                                                       Classes="secondary" />
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+
+                <!-- Loading Indicator -->
+                <Border Grid.Row="2" IsVisible="{Binding IsLoading}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <StackPanel Spacing="12">
+                        <ProgressBar IsIndeterminate="True" Width="150" />
+                        <TextBlock Text="Loading profiles..." Classes="secondary" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Error Message -->
+                <Border Grid.Row="3" 
+                        Background="{DynamicResource ErrorSurfaceBrush}" 
+                        CornerRadius="4" 
+                        Padding="12,8" 
+                        Margin="16,0,16,16"
+                        IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <TextBlock Text="{Binding ErrorMessage}" 
+                               Foreground="{StaticResource ErrorBrush}" 
+                               TextWrapping="Wrap"
+                               FontSize="12" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Right Panel: Profile Details -->
+        <Border Grid.Column="1" 
+                Background="{StaticResource BackgroundBrush}"
+                CornerRadius="0,8,8,0">
+            <Grid>
+                <!-- No Selection State -->
+                <Border IsVisible="{Binding SelectedProfile, Converter={x:Static ObjectConverters.IsNull}}"
+                        HorizontalAlignment="Center" 
+                        VerticalAlignment="Center">
+                    <StackPanel Spacing="16" HorizontalAlignment="Center">
+                        <TextBlock Text="🎮" FontSize="56" HorizontalAlignment="Center" Opacity="0.3" />
+                        <TextBlock Text="Select a Profile" Classes="subheading" HorizontalAlignment="Center" />
+                        <TextBlock Text="Choose a game profile from the list to view and edit its settings." 
+                                   Classes="secondary" 
+                                   HorizontalAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   MaxWidth="300"
+                                   TextAlignment="Center" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Profile Details View -->
+                <Grid IsVisible="{Binding SelectedProfile, Converter={x:Static ObjectConverters.IsNotNull}}"
+                      RowDefinitions="Auto,*">
+                    
+                    <!-- Profile Header -->
+                    <Border Grid.Row="0" Padding="24,20" Background="{StaticResource SurfaceBrush}" CornerRadius="0,8,0,0">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="{Binding SelectedProfile.Name}" 
+                                           Classes="heading"
+                                           TextTrimming="CharacterEllipsis" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Border IsVisible="{Binding SelectedProfile.IsPredefined}"
+                                            Classes="badge-accent">
+                                        <TextBlock Text="NVIDIA Profile" 
+                                                   FontSize="11" 
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource TextOnAccentBrush}" />
+                                    </Border>
+                                    <TextBlock Classes="secondary caption"
+                                               IsVisible="{Binding SelectedProfileDetails, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                        <TextBlock.Text>
+                                            <MultiBinding StringFormat="{}{0} setting(s) | {1} application(s)">
+                                                <Binding Path="SelectedProfileDetails.Settings.Count" FallbackValue="0" />
+                                                <Binding Path="SelectedProfileDetails.Applications.Count" FallbackValue="0" />
+                                            </MultiBinding>
+                                        </TextBlock.Text>
+                                    </TextBlock>
+                                </StackPanel>
+                            </StackPanel>
+                            <Button Grid.Column="1" 
+                                    Classes="icon" 
+                                    Command="{Binding RefreshCommand}"
+                                    ToolTip.Tip="Refresh profile">
+                                <PathIcon Data="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z" Width="16" Height="16" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- Profile Content -->
+                    <Border Grid.Row="1" Padding="24,16">
+                        <Grid>
+                            <!-- Loading Details -->
+                            <Border IsVisible="{Binding IsLoadingDetails}" 
+                                    HorizontalAlignment="Center" 
+                                    VerticalAlignment="Center">
+                                <StackPanel Spacing="12">
+                                    <ProgressBar IsIndeterminate="True" Width="200" />
+                                    <TextBlock Text="Loading profile details..." Classes="secondary" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Details Content -->
+                            <ScrollViewer IsVisible="{Binding !IsLoadingDetails}"
+                                          HorizontalScrollBarVisibility="Disabled" 
+                                          VerticalScrollBarVisibility="Auto">
+                                <StackPanel Spacing="16">
+                                    
+
+
+                                    <!-- Settings Section -->
+                                    <Border Classes="card"
+                                            IsVisible="{Binding SelectedProfileDetails, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                        <StackPanel Spacing="12">
+                                            <TextBlock Text="PROFILE SETTINGS" 
+                                                       Classes="caption" 
+                                                       Foreground="{StaticResource SecondaryBrush}"
+                                                       FontWeight="SemiBold" />
+                                            
+                                            <!-- Empty State -->
+                                            <TextBlock Text="No custom settings in this profile."
+                                                       Classes="secondary"
+                                                       IsVisible="{Binding SelectedProfileDetails.Settings.Count, Converter={x:Static ObjectConverters.IsNull}, FallbackValue=True}" />
+                                            
+                                            <!-- Settings List -->
+                                            <ItemsControl ItemsSource="{Binding Settings}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:SettingItemViewModel">
+                                                        <controls:SettingCard SettingName="{Binding Name}"
+                                                                              Description="{Binding Description}"
+                                                                              ValueOptions="{Binding ValueOptions}"
+                                                                              SelectedValue="{Binding SelectedValue, Mode=TwoWay}"
+                                                                              IsModified="{Binding IsModified}"
+                                                                              Margin="0,4" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

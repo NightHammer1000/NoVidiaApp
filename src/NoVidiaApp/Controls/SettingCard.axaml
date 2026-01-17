@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:models="using:NoVidiaApp.Core.Models"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="80"
+             x:Class="NoVidiaApp.Controls.SettingCard"
+             x:Name="Root">
+
+    <Border Classes="setting-row">
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+            <!-- Setting Name and Modified Indicator -->
+            <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="{Binding #Root.SettingName}" 
+                           FontWeight="Medium" 
+                           VerticalAlignment="Center" />
+                <Ellipse Width="6" Height="6" 
+                         Fill="{StaticResource WarningBrush}"
+                         IsVisible="{Binding #Root.IsModified}"
+                         VerticalAlignment="Center"
+                         ToolTip.Tip="Modified from default" />
+            </StackPanel>
+
+            <!-- Boolean Toggle -->
+            <ToggleSwitch Grid.Row="0" Grid.Column="1"
+                      IsVisible="{Binding #Root.IsBooleanSetting}"
+                      IsChecked="{Binding #Root.IsChecked, Mode=TwoWay}"
+                      HorizontalAlignment="Right"
+                      VerticalAlignment="Center" 
+                      Theme="{DynamicResource FluentToggleSwitch}"
+                      OnContent="" OffContent="" />
+
+            <!-- ComboBox for Value Selection -->
+            <ComboBox Grid.Row="0" Grid.Column="1"
+                      IsVisible="{Binding !#Root.IsBooleanSetting}"
+                      ItemsSource="{Binding #Root.ValueOptions}"
+                      SelectedItem="{Binding #Root.SelectedValue, Mode=TwoWay}"
+                      MinWidth="140"
+                      HorizontalAlignment="Right">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="models:SettingValue">
+                        <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <!-- Description -->
+            <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                       Text="{Binding #Root.Description}"
+                       Classes="secondary caption"
+                       TextWrapping="Wrap"
+                       Margin="0,4,0,0"
+                       IsVisible="{Binding #Root.Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </Grid>
+    </Border>
+</UserControl>
