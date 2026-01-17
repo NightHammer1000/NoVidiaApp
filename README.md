@@ -38,123 +38,36 @@ NoVidiaApp talks directly to your driver through NvAPI. No middleman, no bloat, 
 
 ## Features
 
-### Global Profile Settings
-Manage global NVIDIA driver settings with a categorized interface:
-
-| Category | Settings |
-|----------|----------|
-| **Performance** | Power Management, Low Latency Mode, Shader Cache, Frame Rate Limiter, Resizable BAR, Threaded Optimization |
-| **Quality** | Anisotropic Filtering, Texture Filtering, Antialiasing, FXAA, Ambient Occlusion, NVIDIA Image Scaling |
-| **Display** | V-Sync, G-SYNC Mode, Triple Buffering, Vulkan/OpenGL Present Method |
-| **DLSS** | Super Resolution, Ray Reconstruction, Frame Generation, Multi-Frame Gen (RTX 50), Presets, Smooth Motion, RTX HDR |
-| **VR** | Pre-Rendered Frames |
-
-### Game Profiles
-- Auto-detect installed games from Steam, Epic Games, and GOG
-- Per-game profile management
-- Search and filter through 5000+ driver profiles
-
-### Driver Updater
-- Automatic GPU detection
-- Game Ready and Studio driver update checks
-- Direct download from NVIDIA
-- One-click or silent installation
-- No GeForce Experience required
-
-### Application Settings
-- Start with Windows
-- Start minimized to tray
-- Minimize/close to tray
+- **Global Profile Settings** - 40+ driver settings: Performance, Quality, Display, DLSS, VR
+- **Game Profiles** - Auto-detect games from Steam/Epic/GOG, per-game settings, 5000+ profiles
+- **Driver Updater** - Check and download Game Ready/Studio drivers directly from NVIDIA
+- **DLSS Overrides** - Apply DLSS presets to any game, bypass NVIDIA's whitelist
+- **System Tray** - Start with Windows, minimize to tray
 
 ---
 
-## Screenshots
-
-*Coming soon*
-
----
-
-## System Requirements
+## Requirements
 
 - Windows 10/11 (64-bit)
-- NVIDIA GPU with driver version 500.0 or later
-- Self-contained executable, no runtime required
+- NVIDIA GPU with driver 500.0+
 
 ---
 
 ## Installation
 
-### Download Release
-1. Download `NoVidiaApp.exe` from the [latest release](https://github.com/nightstorm1000/NoVidiaApp/releases/latest)
-2. Run it. No installation required.
+Download `NoVidiaApp.exe` from the [latest release](https://github.com/nightstorm1000/NoVidiaApp/releases/latest). Run it. Done.
 
-### Build from Source
+---
+
+## Building
+
+Requires .NET 10 SDK.
+
 ```powershell
 git clone https://github.com/nightstorm1000/NoVidiaApp.git
 cd NoVidiaApp
-
-dotnet run --project src/NoVidiaApp
-
-# Or publish a release build
-dotnet publish src/NoVidiaApp -c Release
-```
-
----
-
-## Architecture
-
-```
-┌─────────────────────────────────────────────────┐
-│   UI Layer: Avalonia UI + CommunityToolkit.Mvvm │
-├─────────────────────────────────────────────────┤
-│   Core Layer: Async Services + Business Logic   │
-├─────────────────────────────────────────────────┤
-│   Native Layer: NvApiExecutor + NvAPIWrapper    │
-├─────────────────────────────────────────────────┤
-│              NVIDIA Driver API                  │
-└─────────────────────────────────────────────────┘
-```
-
-### Design Decisions
-- **Serialized Async Execution** - NvAPI calls serialized on a dedicated thread
-- **Curated Settings** - 40+ settings with descriptions
-- **Embedded Resources** - Settings definitions bundled into single executable
-- **Virtualized Lists** - Handles 5000+ profiles without lag
-
----
-
-## Development
-
-### Prerequisites
-- .NET 10 SDK
-- Visual Studio 2022 / VS Code / Rider
-
-### Commands
-```powershell
-dotnet restore
 dotnet build
 dotnet run --project src/NoVidiaApp
-dotnet test
-dotnet publish src/NoVidiaApp -c Release
-```
-
-### Project Structure
-```
-NoVidiaApp/
-├── src/
-│   ├── NoVidiaApp/           # Avalonia UI application
-│   │   ├── Views/            # AXAML views
-│   │   ├── ViewModels/       # MVVM ViewModels
-│   │   └── Styles/           # CyberGlass theme
-│   ├── NoVidiaApp.Core/      # Business logic & services
-│   │   ├── Services/         # Driver, Settings, GPU services
-│   │   ├── Models/           # Data models
-│   │   └── Data/             # Curated settings JSON
-│   └── NoVidiaApp.Native/    # NvAPI wrapper layer
-├── tests/
-│   └── NoVidiaApp.Tests/     # Unit tests
-└── .github/
-    └── workflows/            # CI/CD pipelines
 ```
 
 ---
