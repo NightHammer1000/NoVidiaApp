@@ -1,686 +1,964 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NoVidiaApp - NVIDIA GPU Control Center</title>
-    <meta name="description" content="A modern NVIDIA GPU control center for Windows. Manage driver settings, game profiles, and updates without the bloat.">
-    <link rel="icon" type="image/png" href="icon.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-app: #09090B;
-            --bg-surface: #18181B;
-            --bg-elevated: #27272A;
-            --bg-hover: #3F3F46;
-            --accent: #76B900;
-            --accent-hover: #8CD600;
-            --accent-glow: rgba(118, 185, 0, 0.25);
-            --text-primary: #FAFAFA;
-            --text-secondary: #D4D4D8;
-            --text-tertiary: #A1A1AA;
-            --border: #27272A;
-            --cyan: #06B6D4;
-            --success: #10B981;
-            --warning: #F59E0B;
-            --radius-sm: 4px;
-            --radius-md: 8px;
-            --radius-lg: 12px;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg-app);
-            color: var(--text-primary);
-            line-height: 1.6;
-            overflow-x: hidden;
-        }
-
-        /* Glow effects */
-        .glow-accent {
-            box-shadow: 0 0 40px var(--accent-glow);
-        }
-
-        /* Header */
-        header {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 100;
-            background: rgba(9, 9, 11, 0.8);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border);
-        }
-
-        nav {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 1rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            text-decoration: none;
-            color: var(--text-primary);
-            font-weight: 700;
-            font-size: 1.25rem;
-        }
-
-        .logo img {
-            width: 32px;
-            height: 32px;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 2rem;
-            list-style: none;
-        }
-
-        .nav-links a {
-            color: var(--text-secondary);
-            text-decoration: none;
-            font-size: 0.9rem;
-            transition: color 0.2s;
-        }
-
-        .nav-links a:hover {
-            color: var(--accent);
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.625rem 1.25rem;
-            border-radius: var(--radius-md);
-            font-weight: 600;
-            font-size: 0.9rem;
-            text-decoration: none;
-            transition: all 0.2s;
-            cursor: pointer;
-            border: none;
-        }
-
-        .btn-primary {
-            background: var(--accent);
-            color: #000;
-        }
-
-        .btn-primary:hover {
-            background: var(--accent-hover);
-            box-shadow: 0 0 20px var(--accent-glow);
-        }
-
-        .btn-secondary {
-            background: transparent;
-            color: var(--text-primary);
-            border: 1px solid var(--border);
-        }
-
-        .btn-secondary:hover {
-            background: var(--bg-elevated);
-            border-color: var(--text-secondary);
-        }
-
-        /* Hero */
-        .hero {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 8rem 2rem 4rem;
-            position: relative;
-        }
-
-        .hero::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 800px;
-            height: 800px;
-            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
-            pointer-events: none;
-            opacity: 0.5;
-        }
-
-        .hero-content {
-            text-align: center;
-            max-width: 800px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .hero-icon {
-            width: 120px;
-            height: 120px;
-            margin-bottom: 2rem;
-            filter: drop-shadow(0 0 30px var(--accent-glow));
-        }
-
-        .hero h1 {
-            font-size: clamp(2.5rem, 6vw, 4rem);
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            margin-bottom: 1rem;
-        }
-
-        .hero h1 span {
-            color: var(--accent);
-        }
-
-        .hero p {
-            font-size: 1.25rem;
-            color: var(--text-secondary);
-            margin-bottom: 2rem;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .hero-buttons {
-            display: flex;
-            gap: 1rem;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .hero-buttons .btn {
-            padding: 0.875rem 1.75rem;
-            font-size: 1rem;
-        }
-
-        /* Features */
-        .features {
-            padding: 6rem 2rem;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .section-header {
-            text-align: center;
-            margin-bottom: 4rem;
-        }
-
-        .section-header h2 {
-            font-size: 2rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-        }
-
-        .section-header p {
-            color: var(--text-secondary);
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .feature-card {
-            background: var(--bg-surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 2rem;
-            transition: all 0.3s;
-        }
-
-        .feature-card:hover {
-            border-color: var(--bg-hover);
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-            transform: translateY(-2px);
-        }
-
-        .feature-icon {
-            width: 48px;
-            height: 48px;
-            background: var(--bg-elevated);
-            border-radius: var(--radius-md);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 1rem;
-            color: var(--accent);
-            font-size: 1.5rem;
-        }
-
-        .feature-card h3 {
-            font-size: 1.125rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-
-        .feature-card p {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-        }
-
-        /* Settings table */
-        .settings-section {
-            padding: 4rem 2rem;
-            background: var(--bg-surface);
-        }
-
-        .settings-container {
-            max-width: 1000px;
-            margin: 0 auto;
-        }
-
-        .settings-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 2rem;
-        }
-
-        .settings-table th,
-        .settings-table td {
-            padding: 1rem;
-            text-align: left;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .settings-table th {
-            color: var(--accent);
-            font-weight: 600;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .settings-table td {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-        }
-
-        .settings-table tr:hover td {
-            background: var(--bg-elevated);
-        }
-
-        .category-badge {
-            display: inline-block;
-            padding: 0.25rem 0.75rem;
-            background: var(--bg-elevated);
-            border-radius: 9999px;
-            font-size: 0.8rem;
-            font-weight: 500;
-            color: var(--text-primary);
-        }
-
-        .category-badge.performance { color: var(--accent); }
-        .category-badge.quality { color: var(--cyan); }
-        .category-badge.display { color: var(--warning); }
-        .category-badge.dlss { color: #A855F7; }
-
-        /* Download section */
-        .download-section {
-            padding: 6rem 2rem;
-            text-align: center;
-        }
-
-        .download-card {
-            max-width: 500px;
-            margin: 0 auto;
-            background: var(--bg-surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 3rem;
-        }
-
-        .download-card h2 {
-            font-size: 1.75rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .download-card p {
-            color: var(--text-secondary);
-            margin-bottom: 2rem;
-        }
-
-        .requirements {
-            text-align: left;
-            margin-top: 2rem;
-            padding-top: 1.5rem;
-            border-top: 1px solid var(--border);
-        }
-
-        .requirements h4 {
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-tertiary);
-            margin-bottom: 0.75rem;
-        }
-
-        .requirements ul {
-            list-style: none;
-        }
-
-        .requirements li {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            padding: 0.25rem 0;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .requirements li::before {
-            content: '';
-            width: 6px;
-            height: 6px;
-            background: var(--accent);
-            border-radius: 50%;
-        }
-
-        /* Footer */
-        footer {
-            padding: 3rem 2rem;
-            border-top: 1px solid var(--border);
-            text-align: center;
-        }
-
-        .footer-links {
-            display: flex;
-            justify-content: center;
-            gap: 2rem;
-            margin-bottom: 1.5rem;
-            flex-wrap: wrap;
-        }
-
-        .footer-links a {
-            color: var(--text-secondary);
-            text-decoration: none;
-            font-size: 0.9rem;
-            transition: color 0.2s;
-        }
-
-        .footer-links a:hover {
-            color: var(--accent);
-        }
-
-        .footer-copy {
-            color: var(--text-tertiary);
-            font-size: 0.8rem;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .nav-links {
-                display: none;
-            }
-
-            .hero {
-                padding: 6rem 1.5rem 3rem;
-            }
-
-            .hero h1 {
-                font-size: 2rem;
-            }
-
-            .hero p {
-                font-size: 1rem;
-            }
-
-            .features {
-                padding: 4rem 1.5rem;
-            }
-
-            .settings-table {
-                font-size: 0.8rem;
-            }
-
-            .settings-table th,
-            .settings-table td {
-                padding: 0.75rem 0.5rem;
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#76B900" />
+
+  <title>NoVidiaApp - Premium NVIDIA Driver Manager</title>
+  <meta name="description"
+    content="A modern NVIDIA driver profile manager for Windows. Curated settings, DLSS overrides, and game profiles - without the bloat." />
+
+  <meta property="og:title" content="NoVidiaApp" />
+  <meta property="og:description"
+    content="NVIDIA driver profile manager for Windows. Curated settings, game profiles, DLSS overrides - without the bloat." />
+  <meta property="og:type" content="website" />
+
+  <link rel="icon" type="image/png" href="icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    :root {
+      /* Theme Colors */
+      --bg: #09090B;
+      --surface: #18181B;
+      /* Zinc-900 */
+      --surface-elevated: #27272A;
+      /* Zinc-800 */
+      --surface-hover: #3F3F46;
+      /* Zinc-700 */
+
+      --primary: #76B900;
+      --primary-hover: #8CD600;
+      --primary-pressed: #5C9000;
+      --primary-glow: rgba(118, 185, 0, 0.4);
+
+      --text: #FAFAFA;
+      --text-secondary: #D4D4D8;
+      --text-tertiary: #A1A1AA;
+
+      --border: #27272A;
+      --border-active: #3F3F46;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+
+      --container: 1200px;
+      --header-h: 72px;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.5);
+      --shadow-glow: 0 0 25px var(--primary-glow);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(118, 185, 0, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 10%, rgba(6, 182, 212, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(118, 185, 0, 0.05) 0%, transparent 50%);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      font-family: "Outfit", sans-serif;
+      margin-top: 0;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .container {
+      width: min(var(--container), calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      z-index: 100;
+      background: rgba(9, 9, 11, 0.8);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .nav {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .brand img {
+      width: 32px;
+      height: 32px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid transparent;
+      font-family: "Outfit", sans-serif;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #000;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), var(--shadow-glow);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 0 35px var(--primary-glow);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .hamburger {
+      display: none;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 140px 0 100px;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(118, 185, 0, 0.15) 0%, transparent 70%);
+      filter: blur(60px);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 100px;
+      background: rgba(118, 185, 0, 0.1);
+      border: 1px solid rgba(118, 185, 0, 0.2);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .pill-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .hero h1 {
+      font-size: clamp(48px, 6vw, 72px);
+      line-height: 1.1;
+      margin-bottom: 24px;
+      background: linear-gradient(to bottom right, #ffffff 40%, #a1a1aa 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p.lead {
+      font-size: 18px;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0 auto 40px;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Screenshots Section (Bento Grid) */
+    .screenshots-section {
+      padding: 80px 0;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .section-header h2 {
+      font-size: 36px;
+      margin-bottom: 16px;
+    }
+
+    .section-header p {
+      color: var(--text-secondary);
+      font-size: 18px;
+    }
+
+    /* Coverflow Gallery */
+    .gallery-viewport {
+      perspective: 1000px;
+      overflow: visible;
+      /* Allow 3D elements to overlap slightly if needed */
+      padding: 60px 0;
+      /* More breathing room */
+      max-width: 100%;
+      overflow-x: hidden;
+      /* Only hide horizontal overflow */
+    }
+
+    .coverflow {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 600px;
+      /* Increased height to accommodate Z-translation */
+      transform-style: preserve-3d;
+      position: relative;
+    }
+
+    .coverflow-item {
+      position: absolute;
+      width: 600px;
+      height: auto;
+      transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-xl);
+      cursor: pointer;
+      -webkit-box-reflect: below 10px linear-gradient(transparent, transparent 70%, rgba(0, 0, 0, 0.3));
+    }
+
+    .coverflow-item img {
+      width: 100%;
+      height: auto;
+      /* Let intrinsic aspect ratio dictate height */
+      object-fit: contain;
+      background: #000;
+      display: block;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .coverflow-caption {
+      padding: 16px;
+      text-align: center;
+      background: var(--surface);
+    }
+
+    .coverflow-caption h3 {
+      margin: 0 0 4px;
+      font-size: 18px;
+    }
+
+    .coverflow-caption p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* States */
+    .coverflow-item.active {
+      transform: translateX(0) scale(1) translateZ(200px);
+      z-index: 100;
+      box-shadow: 0 0 50px rgba(118, 185, 0, 0.2);
+      border-color: rgba(118, 185, 0, 0.5);
+    }
+
+    .coverflow-item.prev {
+      transform: translateX(-55%) scale(0.8) rotateY(25deg);
+      z-index: 50;
+      opacity: 0.6;
+      filter: brightness(0.7);
+    }
+
+    .coverflow-item.next {
+      transform: translateX(55%) scale(0.8) rotateY(-25deg);
+      z-index: 50;
+      opacity: 0.6;
+      filter: brightness(0.7);
+    }
+
+    .coverflow-item.hide-left {
+      transform: translateX(-100%) scale(0.6) rotateY(35deg);
+      z-index: 10;
+      opacity: 0;
+    }
+
+    .coverflow-item.hide-right {
+      transform: translateX(100%) scale(0.6) rotateY(-35deg);
+      z-index: 10;
+      opacity: 0;
+    }
+
+    .gallery-controls {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .nav-btn {
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: var(--primary);
+      color: #000;
+      box-shadow: var(--shadow-glow);
+    }
+
+    @media (max-width: 768px) {
+      .coverflow-item {
+        width: 85%;
+      }
+
+      .coverflow {
+        height: 400px;
+      }
+
+      .coverflow-item.prev {
+        transform: translateX(-20%) scale(0.8);
+      }
+
+      .coverflow-item.next {
+        transform: translateX(20%) scale(0.8);
+      }
+    }
+
+    /* Features Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-top: 40px;
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      padding: 32px;
+      border-radius: var(--radius-lg);
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .feature-card:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--surface-hover);
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(118, 185, 0, 0.1);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .feature-card h3 {
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+
+    .feature-card p {
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* Comparison Table (Redesigned) */
+    .comparison-container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-top: 40px;
+    }
+
+    .compare-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .compare-row:last-child {
+      border-bottom: none;
+    }
+
+    .compare-row:hover {
+      background: var(--surface-elevated);
+    }
+
+    .compare-row .bad {
+      color: var(--text-tertiary);
+      position: relative;
+    }
+
+    .compare-row .good {
+      color: var(--text);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .compare-row .good .check {
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 60px 0;
+      margin-top: 80px;
+      background: var(--surface);
+    }
+
+    .footer-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .copyright {
+      color: var(--text-tertiary);
+      font-size: 14px;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .compare-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .coverflow-item {
+        width: 90%;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .nav-links.mobile-open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: var(--header-h);
+        left: 0;
+        right: 0;
+        background: rgba(24, 24, 27, 0.95);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        padding: 24px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .hamburger {
+        display: block;
+        background: none;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 8px;
+        color: var(--text);
+        cursor: pointer;
+      }
+    }
+  </style>
 </head>
+
 <body>
-    <header>
-        <nav>
-            <a href="#" class="logo">
-                <img src="icon.png" alt="NoVidiaApp">
-                NoVidiaApp
-            </a>
-            <ul class="nav-links">
-                <li><a href="#why">Why?</a></li>
-                <li><a href="#features">Features</a></li>
-                <li><a href="#settings">Settings</a></li>
-                <li><a href="#download">Download</a></li>
-                <li><a href="https://github.com/NightHammer1000/NoVidiaApp">GitHub</a></li>
-            </ul>
-            <a href="https://github.com/NightHammer1000/NoVidiaApp/releases/latest" class="btn btn-primary">Download</a>
-        </nav>
-    </header>
 
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <img src="icon.png" alt="Logo">
+        <span>NoVidiaApp</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#comparison">Compare</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#download">Download</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="https://github.com/NightHammer1000/NoVidiaApp" class="btn btn-ghost">GitHub</a>
+        <a href="https://github.com/NightHammer1000/NoVidiaApp/releases/latest" class="btn btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Download
+        </a>
+        <button class="hamburger" aria-label="Menu" aria-expanded="false">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
     <section class="hero">
-        <div class="hero-content">
-            <img src="icon.png" alt="NoVidiaApp" class="hero-icon">
-            <h1>NVIDIA Control,<br><span>Without the Bloat</span></h1>
-            <p>Escape the NVIDIA App. No telemetry. No DLSS whitelists. No 3-15% FPS loss from overlay filters. Just your driver settings, under your control.</p>
-            <div class="hero-buttons">
-                <a href="https://github.com/NightHammer1000/NoVidiaApp/releases/latest" class="btn btn-primary">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                        <polyline points="7 10 12 15 17 10"/>
-                        <line x1="12" y1="15" x2="12" y2="3"/>
-                    </svg>
-                    Download
-                </a>
-                <a href="https://github.com/NightHammer1000/NoVidiaApp" class="btn btn-secondary">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                    </svg>
-                    View Source
-                </a>
-            </div>
+      <div class="container">
+        <div class="pill-badge">
+          <span class="dot"></span>
+          <span>Latest Release</span>
         </div>
-    </section>
-
-    <section id="why" class="settings-section">
-        <div class="settings-container">
-            <div class="section-header">
-                <h2>Why NoVidiaApp?</h2>
-                <p>Tired of NVIDIA App problems? You're not alone.</p>
-            </div>
-            <table class="settings-table">
-                <thead>
-                    <tr>
-                        <th>NVIDIA App Problem</th>
-                        <th>NoVidiaApp Solution</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>3-15% FPS loss</strong> from Game Filters enabled by default</td>
-                        <td>No overlay, no filters, no performance impact</td>
-                    </tr>
-                    <tr>
-                        <td><strong>DLSS whitelist restrictions</strong> block features on non-approved games</td>
-                        <td>Apply DLSS overrides to ANY game, no whitelist</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Telemetry services</strong> collecting hardware/software/usage data</td>
-                        <td>Zero telemetry, zero data collection, fully offline</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Bloated 500MB+ install</strong> with background services</td>
-                        <td>Single portable executable, no services, no install</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Settings don't persist</strong> or conflict between App/NVCP/Inspector</td>
-                        <td>Direct NvAPI access, settings actually stick</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Overlay causes crashes</strong> and recording failures</td>
-                        <td>No overlay at all</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Missing Control Panel features</strong> in the "unified" App</td>
-                        <td>Access driver settings the NVIDIA App hides from you</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-    <section id="features" class="features">
-        <div class="section-header">
-            <h2>Features</h2>
-            <p>Everything you need, nothing you don't</p>
-        </div>
-        <div class="features-grid">
-            <div class="feature-card">
-                <div class="feature-icon">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="3"/>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-                    </svg>
-                </div>
-                <h3>Global Profile Settings</h3>
-                <p>40+ curated driver settings organized into logical categories. Performance, quality, display, DLSS, and VR settings at your fingertips.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
-                        <line x1="8" y1="21" x2="16" y2="21"/>
-                        <line x1="12" y1="17" x2="12" y2="21"/>
-                    </svg>
-                </div>
-                <h3>Game Profiles</h3>
-                <p>Auto-detect games from Steam, Epic, and GOG. Apply per-game settings. Search through 5000+ driver profiles.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                        <polyline points="7 10 12 15 17 10"/>
-                        <line x1="12" y1="15" x2="12" y2="3"/>
-                    </svg>
-                </div>
-                <h3>Driver Updater</h3>
-                <p>Check for Game Ready and Studio driver updates. Download directly from NVIDIA. No GeForce Experience bloat.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-                    </svg>
-                </div>
-                <h3>DLSS Control</h3>
-                <p>Override DLSS presets, enable Frame Generation, configure Ray Reconstruction. Full DLSS 4 support including Multi-Frame Gen.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-                        <path d="M2 17l10 5 10-5"/>
-                        <path d="M2 12l10 5 10-5"/>
-                    </svg>
-                </div>
-                <h3>Single Executable</h3>
-                <p>Self-contained, portable, no installation required. All settings definitions embedded. Just download and run.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                    </svg>
-                </div>
-                <h3>No Telemetry</h3>
-                <p>No accounts, no tracking, no data collection. Your settings stay on your machine. Open source and auditable.</p>
-            </div>
-        </div>
-    </section>
-
-    <section id="settings" class="settings-section">
-        <div class="settings-container">
-            <div class="section-header">
-                <h2>Curated Settings</h2>
-                <p>The settings that actually matter for gaming</p>
-            </div>
-            <table class="settings-table">
-                <thead>
-                    <tr>
-                        <th>Category</th>
-                        <th>Settings</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><span class="category-badge performance">Performance</span></td>
-                        <td>Power Management, Low Latency Mode, Shader Cache, Frame Rate Limiter, Resizable BAR, Threaded Optimization</td>
-                    </tr>
-                    <tr>
-                        <td><span class="category-badge quality">Quality</span></td>
-                        <td>Anisotropic Filtering, Texture Filtering, Antialiasing, FXAA, Ambient Occlusion, NVIDIA Image Scaling</td>
-                    </tr>
-                    <tr>
-                        <td><span class="category-badge display">Display</span></td>
-                        <td>V-Sync, G-SYNC Mode, Triple Buffering, Vulkan/OpenGL Present Method</td>
-                    </tr>
-                    <tr>
-                        <td><span class="category-badge dlss">DLSS</span></td>
-                        <td>Super Resolution, Ray Reconstruction, Frame Generation, Multi-Frame Gen, Presets, Smooth Motion, RTX HDR</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-    <section id="download" class="download-section">
-        <div class="download-card glow-accent">
-            <h2>Get NoVidiaApp</h2>
-            <p>Free, open source, no strings attached</p>
-            <a href="https://github.com/NightHammer1000/NoVidiaApp/releases/latest" class="btn btn-primary" style="width: 100%; justify-content: center;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                    <polyline points="7 10 12 15 17 10"/>
-                    <line x1="12" y1="15" x2="12" y2="3"/>
-                </svg>
-                Download Latest Release
-            </a>
-            <div class="requirements">
-                <h4>System Requirements</h4>
-                <ul>
-                    <li>Windows 10/11 (64-bit)</li>
-                    <li>NVIDIA GPU with driver 500.0+</li>
-                    <li>No runtime required</li>
-                </ul>
-            </div>
-        </div>
-    </section>
-
-    <footer>
-        <div class="footer-links">
-            <a href="https://github.com/NightHammer1000/NoVidiaApp">GitHub</a>
-            <a href="https://github.com/NightHammer1000/NoVidiaApp/releases">Releases</a>
-            <a href="https://github.com/NightHammer1000/NoVidiaApp/issues">Issues</a>
-            <a href="https://ko-fi.com/nightstorm1000">Support</a>
-        </div>
-        <p class="footer-copy">
-            Built on the shoulders of <a href="https://github.com/Orbmu2k/nvidiaProfileInspector" style="color: var(--accent);">NVIDIA Profile Inspector</a>. MIT License.
+        <h1>Take back control<br>of your NVIDIA GPU.</h1>
+        <p class="lead">
+          The bloat-free alternative to GeForce Experience and NVIDIA App.
+          Modify hidden driver settings, manage game profiles, and control DLSS—all without logging in.
         </p>
-    </footer>
+        <div class="hero-actions">
+          <a href="https://github.com/NightHammer1000/NoVidiaApp/releases/latest" class="btn btn-primary">
+            Download for Windows
+          </a>
+          <a href="#gallery" class="btn btn-ghost">
+            View Screenshots
+          </a>
+        </div>
+
+        <!-- Hero Image Mockup -->
+        <div
+          style="margin-top: 60px; position: relative; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); overflow: hidden;">
+          <img src="ScreenshotHomeGlobalConfig.jpg" alt="App Interface"
+            style="display: block; width: 100%; height: auto;">
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" style="padding: 100px 0;">
+      <div class="container">
+        <div class="section-header">
+          <h2>Why switch?</h2>
+          <p>Built for enthusiasts who care about performance and privacy.</p>
+        </div>
+
+        <div class="features-grid">
+          <!-- Features populated... -->
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+            </div>
+            <h3>Privacy First</h3>
+            <p>Zero telemetry. Zero accounts. Zero data collection. Offline by default.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                </path>
+              </svg>
+            </div>
+            <h3>Advanced Control</h3>
+            <p>Access hidden driver settings like LOD Bias, Resizable BAR, and more.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+              </svg>
+            </div>
+            <h3>Lightweight</h3>
+            <p>Single portable executable. No background services, overlays, or lag.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Curated Settings Section -->
+    <section id="settings" style="padding: 60px 0; background: rgba(0,0,0,0.2);">
+      <div class="container">
+        <div class="section-header">
+          <h2>Curated Settings</h2>
+          <p>We filter out the noise. These are the settings that actually matter for gaming.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+          <!-- Performance -->
+          <div class="feature-card" style="padding: 24px;">
+            <h3 style="color: var(--primary);">Performance</h3>
+            <ul style="padding-left: 20px; margin: 0; color: var(--text-secondary); line-height: 1.8;">
+              <li>Power Management Mode</li>
+              <li>Threaded Optimization</li>
+              <li>Low Latency Mode</li>
+              <li>Maximum Pre-Rendered Frames</li>
+              <li>Shader Cache Size</li>
+              <li>Resizable BAR</li>
+              <li>Frame Rate Limiter</li>
+            </ul>
+          </div>
+
+          <!-- Quality -->
+          <div class="feature-card" style="padding: 24px;">
+            <h3 style="color: #06B6D4;">Quality</h3>
+            <ul style="padding-left: 20px; margin: 0; color: var(--text-secondary); line-height: 1.8;">
+              <li>Anisotropic Filtering</li>
+              <li>Texture Filtering Quality</li>
+              <li>Negative LOD Bias</li>
+              <li>Antialiasing Mode</li>
+              <li>Gamma Correction</li>
+              <li>Ambient Occlusion</li>
+              <li>NVIDIA Image Scaling</li>
+            </ul>
+          </div>
+
+          <!-- DLSS & Display -->
+          <div class="feature-card" style="padding: 24px;">
+            <h3 style="color: #F59E0B;">DLSS & Display</h3>
+            <ul style="padding-left: 20px; margin: 0; color: var(--text-secondary); line-height: 1.8;">
+              <li>DLSS Super Resolution Override</li>
+              <li>DLSS Frame Gen Override</li>
+              <li>DLSS Ray Reconstruction</li>
+              <li>G-SYNC Mode</li>
+              <li>Vertical Sync</li>
+              <li>Vulkan/OpenGL Present Method</li>
+              <li>RTX HDR & Vibrance</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Gallery Section -->
+    <section id="gallery" class="screenshots-section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Interface Gallery</h2>
+          <p>Modern, clean, and completely in your control.</p>
+        </div>
+
+        <div class="gallery-viewport">
+          <div class="coverflow" id="galleryFlow">
+            <!-- Item 1 -->
+            <div class="coverflow-item prev" onclick="galleryGoTo(0)">
+              <img src="ScreenshotGameProfiles.jpg" alt="Game Profiles" loading="lazy">
+              <div class="coverflow-caption">
+                <h3>Game Profiles</h3>
+                <p>Manage individual game settings</p>
+              </div>
+            </div>
+
+            <!-- Item 2 (Active) -->
+            <div class="coverflow-item active" onclick="galleryGoTo(1)">
+              <img src="ScreenshotHomeGlobalConfig.jpg" alt="Global Configuration" loading="lazy">
+              <div class="coverflow-caption">
+                <h3>Global Configuration</h3>
+                <p>The control center for all your drivers</p>
+              </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="coverflow-item next" onclick="galleryGoTo(2)">
+              <img src="ScreenshotDriverUpdater.jpg" alt="Driver Updater" loading="lazy">
+              <div class="coverflow-caption">
+                <h3>Driver Updater</h3>
+                <p>Clean installs without the bloat</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="gallery-controls">
+          <button class="nav-btn" onclick="galleryPrev()" aria-label="Previous">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button class="nav-btn" onclick="galleryNext()" aria-label="Next">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Comparison Section -->
+    <section id="comparison" style="padding: 60px 0;">
+      <div class="container">
+        <div class="section-header">
+          <h2>NoVidiaApp vs. The Official App</h2>
+        </div>
+
+        <div class="comparison-container">
+          <div class="compare-row">
+            <div class="bad">Bloated installation & background services</div>
+            <div class="good"><svg class="check" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="3">
+                <polyline points="20 6 9 17 4 12" />
+              </svg> Single portable EXE</div>
+          </div>
+          <div class="compare-row">
+            <div class="bad">Mandatory login for some features</div>
+            <div class="good"><svg class="check" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="3">
+                <polyline points="20 6 9 17 4 12" />
+              </svg> No login required ever</div>
+          </div>
+          <div class="compare-row">
+            <div class="bad">Telemetry tracking & data collection</div>
+            <div class="good"><svg class="check" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="3">
+                <polyline points="20 6 9 17 4 12" />
+              </svg> 100% Offline & Private</div>
+          </div>
+          <div class="compare-row">
+            <div class="bad">Limited settings exposure</div>
+            <div class="good"><svg class="check" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="3">
+                <polyline points="20 6 9 17 4 12" />
+              </svg> Full NvAPI Access</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download CTA -->
+    <section id="download" style="padding: 100px 0;">
+      <div class="container" style="text-align: center;">
+        <div
+          style="background: linear-gradient(135deg, rgba(118, 185, 0, 0.2), rgba(24, 24, 27, 0)); border: 1px solid rgba(118, 185, 0, 0.3); padding: 60px 20px; border-radius: 24px;">
+          <h2>Ready to upgrade?</h2>
+          <p style="color: var(--text-secondary); margin-bottom: 30px; font-size: 18px;">
+            Open source. Community driven. Always free.
+          </p>
+          <a href="https://github.com/NightHammer1000/NoVidiaApp/releases/latest" class="btn btn-primary"
+            style="padding: 16px 32px; font-size: 16px;">
+            Download NoVidiaApp
+          </a>
+          <p style="margin-top: 20px; font-size: 13px; color: var(--text-tertiary);">
+            Requires Windows 10/11 (64-bit) & NVIDIA GPU
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container footer-content">
+      <div class="copyright">
+        © 2025 NoVidiaApp. Not affiliated with NVIDIA Corp. <br>
+        <span style="opacity: 0.6">Built with passion by NightHammer1000.</span>
+      </div>
+
+      <div class="nav-links" style="display: flex;">
+        <a href="https://github.com/NightHammer1000/NoVidiaApp">GitHub</a>
+        <a href="https://ko-fi.com/nightstorm1000">Support</a>
+        <a href="https://github.com/NightHammer1000/NoVidiaApp/issues">Issues</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Navigation Logic
+    (function () {
+      const ham = document.querySelector('.hamburger');
+      const nav = document.querySelector('.nav-links');
+
+      if (ham && nav) {
+        ham.addEventListener('click', () => {
+          const isExpanded = ham.getAttribute('aria-expanded') === 'true';
+          ham.setAttribute('aria-expanded', !isExpanded);
+          nav.classList.toggle('mobile-open');
+        });
+
+        nav.querySelectorAll('a').forEach(link => {
+          link.addEventListener('click', () => {
+            nav.classList.remove('mobile-open');
+            ham.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+    })();
+
+    // Coverflow Logic
+    let currentIndex = 1;
+    const items = document.querySelectorAll('.coverflow-item');
+    const total = items.length;
+
+    function updateGallery() {
+      items.forEach((item, index) => {
+        item.className = 'coverflow-item'; // Reset
+
+        if (index === currentIndex) {
+          item.classList.add('active');
+        } else if (index === currentIndex - 1) {
+          item.classList.add('prev');
+        } else if (index === currentIndex + 1) {
+          item.classList.add('next');
+        } else if (index < currentIndex) {
+          item.classList.add('hide-left');
+        } else {
+          item.classList.add('hide-right');
+        }
+      });
+    }
+
+    window.galleryGoTo = function (index) {
+      if (index >= 0 && index < total) {
+        currentIndex = index;
+        updateGallery();
+      }
+    }
+
+    window.galleryNext = function () {
+      if (currentIndex < total - 1) {
+        currentIndex++;
+        updateGallery();
+      } else {
+        currentIndex = 0; // Loopback
+        updateGallery();
+      }
+    }
+
+    window.galleryPrev = function () {
+      if (currentIndex > 0) {
+        currentIndex--;
+        updateGallery();
+      } else {
+        currentIndex = total - 1; // Loopback
+        updateGallery();
+      }
+    }
+  </script>
 </body>
+
 </html>
