@@ -99,6 +99,17 @@ public interface INvidiaProfileService : IDisposable
     Task RestoreProfileDefaultsAsync(string profileName, CancellationToken ct = default);
 
     /// <summary>
+    /// Restores all profiles and settings to NVIDIA factory defaults.
+    /// </summary>
+    /// <param name="ct">A token to monitor for cancellation requests.</param>
+    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <remarks>
+    /// This is a destructive operation that removes all user-made modifications across all profiles.
+    /// Changes are persisted after calling <see cref="SaveChangesAsync"/>.
+    /// </remarks>
+    Task RestoreAllDefaultsAsync(CancellationToken ct = default);
+
+    /// <summary>
     /// Persists all pending changes to the NVIDIA driver database.
     /// </summary>
     /// <param name="ct">A token to monitor for cancellation requests.</param>

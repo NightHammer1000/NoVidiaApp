@@ -241,7 +241,7 @@ public partial class GlobalProfileViewModel(
     }
 
     /// <summary>
-    /// Resets all settings to their driver default values.
+    /// Resets all settings in the current profile to their driver default values.
     /// </summary>
     [RelayCommand]
     public async Task ResetToDefaultsAsync()
@@ -263,6 +263,35 @@ public partial class GlobalProfileViewModel(
         catch (Exception ex)
         {
             ErrorMessage = $"Failed to reset to defaults: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    /// <summary>
+    /// Restores ALL NVIDIA driver settings across ALL profiles to factory defaults.
+    /// This is a destructive operation that cannot be undone.
+    /// </summary>
+    [RelayCommand]
+    public async Task RestoreFactoryDefaultsAsync()
+    {
+        try
+        {
+            IsLoading = true;
+            ErrorMessage = null;
+
+            // Call the driver to restore ALL settings to factory defaults
+            await _profileService.RestoreAllDefaultsAsync();
+            await _profileService.SaveChangesAsync();
+
+            // Reload the profile to reflect the reset values
+            await LoadProfileAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Failed to restore factory defaults: {ex.Message}";
         }
         finally
         {

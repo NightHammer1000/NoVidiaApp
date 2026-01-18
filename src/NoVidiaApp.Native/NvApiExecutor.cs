@@ -305,6 +305,13 @@ public readonly struct NvApiSession(IntPtr sessionHandle)
             throw new InvalidOperationException($"DRS_RestoreProfileDefault failed: {status}");
     }
 
+    public void RestoreAllDefaults()
+    {
+        var status = NvapiDrsWrapper.DRS_RestoreAllDefaults(Handle);
+        if (status != NvAPI_Status.NVAPI_OK)
+            throw new InvalidOperationException($"DRS_RestoreAllDefaults failed: {status}");
+    }
+
     public IEnumerable<IntPtr> EnumerateProfiles()
     {
         uint index = 0;

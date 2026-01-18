@@ -105,6 +105,28 @@
                                           Settings="{Binding VrSettings}"
                                           IsExpanded="False" />
 
+                <!-- Danger Zone -->
+                <Border Background="{StaticResource ErrorSurfaceBrush}"
+                        CornerRadius="8"
+                        Padding="16"
+                        Margin="0,24,0,0">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Danger Zone"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource ErrorBrush}" />
+                        <TextBlock Text="Restore all NVIDIA driver settings across all profiles to factory defaults. This cannot be undone."
+                                   TextWrapping="Wrap"
+                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                        <Button Content="Restore Factory Defaults"
+                                Command="{Binding RestoreFactoryDefaultsCommand}"
+                                Background="{StaticResource ErrorBrush}"
+                                Foreground="White"
+                                HorizontalAlignment="Left"
+                                Padding="16,8" />
+                    </StackPanel>
+                </Border>
+
             </StackPanel>
         </ScrollViewer>
 

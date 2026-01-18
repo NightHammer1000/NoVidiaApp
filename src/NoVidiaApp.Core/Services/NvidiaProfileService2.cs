@@ -170,6 +170,18 @@ public sealed class NvidiaProfileService2(
         }, ct);
     }
 
+    public async Task RestoreAllDefaultsAsync(CancellationToken ct = default)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
+        _logger.LogWarning("Restoring all NVIDIA driver settings to factory defaults");
+
+        await _executor.EnqueueAsync(session =>
+        {
+            session.RestoreAllDefaults();
+        }, ct);
+    }
+
     public async Task SaveChangesAsync(CancellationToken ct = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
