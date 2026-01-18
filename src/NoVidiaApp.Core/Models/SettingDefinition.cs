@@ -33,6 +33,11 @@ public sealed record SettingDefinition
     public required SettingCategory Category { get; init; }
 
     /// <summary>
+    /// The subcategory within the category for visual grouping (e.g., "Power", "Latency", "V-Sync").
+    /// </summary>
+    public string? Subcategory { get; init; }
+
+    /// <summary>
     /// Available values for this setting.
     /// </summary>
     public required IReadOnlyList<SettingValue> Values { get; init; }

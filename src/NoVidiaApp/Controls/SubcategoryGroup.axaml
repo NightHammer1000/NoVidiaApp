@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:NoVidiaApp.ViewModels"
+             xmlns:controls="using:NoVidiaApp.Controls"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="200"
+             x:Class="NoVidiaApp.Controls.SubcategoryGroup"
+             x:Name="Root">
+
+    <UserControl.Resources>
+        <DataTemplate x:Key="SettingCardTemplate" x:DataType="vm:SettingItemViewModel">
+            <controls:SettingCard SettingName="{Binding Name}"
+                                  Description="{Binding Description}"
+                                  ValueOptions="{Binding ValueOptions}"
+                                  SelectedValue="{Binding SelectedValue, Mode=TwoWay}"
+                                  IsModified="{Binding IsModified}"
+                                  IsBooleanSetting="{Binding IsBooleanSetting}"
+                                  IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                  Margin="0,2" />
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- Subcategory Header (only shown if Title is set) -->
+        <TextBlock Text="{Binding #Root.Title}"
+                   IsVisible="{Binding #Root.Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                   FontSize="11"
+                   FontWeight="SemiBold"
+                   Foreground="{StaticResource TextSecondaryBrush}"
+                   Margin="0,8,0,6"
+                   Opacity="0.8" />
+
+        <!-- Settings with subtle left border for grouping -->
+        <Border BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="2,0,0,0"
+                Padding="12,0,0,0"
+                IsVisible="{Binding #Root.Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <ItemsControl ItemsSource="{Binding #Root.Settings}"
+                          ItemTemplate="{StaticResource SettingCardTemplate}" />
+        </Border>
+
+        <!-- Settings without border (no subcategory title) -->
+        <ItemsControl ItemsSource="{Binding #Root.Settings}"
+                      ItemTemplate="{StaticResource SettingCardTemplate}"
+                      IsVisible="{Binding #Root.Title, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+    </StackPanel>
+</UserControl>

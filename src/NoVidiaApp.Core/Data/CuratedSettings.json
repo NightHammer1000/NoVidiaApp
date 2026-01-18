@@ -105,8 +105,59 @@
     {
       "hexId": "0x000F00BA",
       "name": "Resizable BAR",
-      "description": "Allows CPU to access entire GPU memory for potential performance gains.",
+      "description": "Enable rBAR for non-whitelisted games. NVIDIA only enables rBAR by default for tested games.",
       "category": "Performance",
+      "defaultValue": 0,
+      "values": [
+        { "value": 0, "name": "Disabled", "description": "Default" },
+        { "value": 1, "name": "Enabled" }
+      ]
+    },
+    {
+      "hexId": "0x000F00FF",
+      "name": "Resizable BAR - Size Limit",
+      "description": "VRAM chunk size CPU can access. Higher may improve performance but can cause stutters on low VRAM GPUs.",
+      "category": "Performance",
+      "isAdvanced": true,
+      "defaultValue": 0,
+      "values": [
+        { "value": 0, "name": "Default" },
+        { "value": 209715200, "name": "200 MB", "description": "Returnal, Diablo 4" },
+        { "value": 1073741824, "name": "1 GB", "description": "Common default" },
+        { "value": 1610612736, "name": "1.5 GB", "description": "NVIDIA default" },
+        { "value": 2147483648, "name": "2 GB" }
+      ]
+    },
+    {
+      "hexId": "0x00E942FC",
+      "name": "Resizable BAR - Intel CPU Exclusion",
+      "description": "Disables rBAR on Intel CPU platforms. Some Intel CPUs have issues with rBAR in certain games.",
+      "category": "Performance",
+      "isAdvanced": true,
+      "defaultValue": 0,
+      "values": [
+        { "value": 0, "name": "Allow Intel", "description": "Default" },
+        { "value": 1, "name": "Disallow Intel", "description": "Disable rBAR for Intel CPUs" }
+      ]
+    },
+    {
+      "hexId": "0x00E942FE",
+      "name": "Resizable BAR - DirectX Laptop Workaround",
+      "description": "Workaround for rBAR issues on laptops with DirectX games.",
+      "category": "Performance",
+      "isAdvanced": true,
+      "defaultValue": 0,
+      "values": [
+        { "value": 0, "name": "Disabled", "description": "Default" },
+        { "value": 1, "name": "Enabled" }
+      ]
+    },
+    {
+      "hexId": "0x20FEAF0D",
+      "name": "Resizable BAR - Vulkan Laptop Workaround",
+      "description": "Workaround for rBAR issues on laptops with Vulkan games.",
+      "category": "Performance",
+      "isAdvanced": true,
       "defaultValue": 0,
       "values": [
         { "value": 0, "name": "Disabled", "description": "Default" },
@@ -116,7 +167,7 @@
     {
       "hexId": "0x101E61A9",
       "name": "Anisotropic Filtering",
-      "description": "Improves texture quality at oblique angles.",
+      "description": "Improves texture quality at oblique angles. Works with DX9-DX12 and OpenGL. Does not affect Vulkan.",
       "category": "Quality",
       "defaultValue": 1,
       "values": [
@@ -131,7 +182,7 @@
     {
       "hexId": "0x00CE2691",
       "name": "Texture Filtering Quality",
-      "description": "Controls the quality level of texture filtering.",
+      "description": "Controls trilinear and anisotropic optimizations. DirectX only.",
       "category": "Quality",
       "defaultValue": 0,
       "values": [
@@ -144,7 +195,7 @@
     {
       "hexId": "0x0019BB68",
       "name": "Texture Filtering - Negative LOD Bias",
-      "description": "Controls texture sharpening via negative LOD bias.",
+      "description": "Controls texture sharpening via LOD bias. OpenGL only.",
       "category": "Quality",
       "defaultValue": 0,
       "values": [
@@ -155,7 +206,7 @@
     {
       "hexId": "0x107EFC5B",
       "name": "Antialiasing Mode",
-      "description": "Controls how antialiasing is applied to games.",
+      "description": "Override or enhance game AA. DX9 and OpenGL only - no effect on DX10+.",
       "category": "Quality",
       "defaultValue": 0,
       "values": [
@@ -167,7 +218,7 @@
     {
       "hexId": "0x107D639D",
       "name": "Antialiasing - Gamma Correction",
-      "description": "Applies gamma correction to antialiasing.",
+      "description": "Gamma-correct AA blending. DX9 and OpenGL only.",
       "category": "Quality",
       "isAdvanced": true,
       "defaultValue": 0,
@@ -180,7 +231,7 @@
     {
       "hexId": "0x1074C972",
       "name": "FXAA",
-      "description": "Fast Approximate Anti-Aliasing. Low performance cost.",
+      "description": "Inject Fast Approximate Anti-Aliasing. DX9-DX11 and OpenGL only - no effect on DX12/Vulkan.",
       "category": "Quality",
       "defaultValue": 0,
       "values": [
@@ -191,14 +242,14 @@
     {
       "hexId": "0x00667329",
       "name": "Ambient Occlusion",
-      "description": "Adds realistic shadowing where objects meet.",
+      "description": "Injects HBAO+ into games. DX9 only - no effect on DX10+. Requires per-game compatibility flags.",
       "category": "Quality",
       "defaultValue": 0,
       "values": [
         { "value": 0, "name": "Off", "description": "Default" },
-        { "value": 1, "name": "Low" },
-        { "value": 2, "name": "Medium" },
-        { "value": 3, "name": "High" }
+        { "value": 1, "name": "Low", "description": "HBAO+ Performance" },
+        { "value": 2, "name": "Medium", "description": "HBAO+ Quality" },
+        { "value": 3, "name": "High", "description": "HBAO+ High Quality" }
       ]
     },
     {
@@ -222,6 +273,7 @@
         { "value": 1620850322, "name": "Use Application Setting", "description": "Default" },
         { "value": 138610503, "name": "Off" },
         { "value": 1200392512, "name": "On" },
+        { "value": 411601032, "name": "Fast" },
         { "value": 845873732, "name": "1/2 Refresh Rate" },
         { "value": 1899903009, "name": "1/3 Refresh Rate" },
         { "value": 322781782, "name": "1/4 Refresh Rate" }
@@ -230,7 +282,7 @@
     {
       "hexId": "0x005A375C",
       "name": "Vertical Sync - Adaptive",
-      "description": "Enables adaptive V-Sync (Fast Sync). Allows tearing below refresh rate.",
+      "description": "Enables adaptive V-Sync. Allows tearing below refresh rate.",
       "category": "Display",
       "defaultValue": 2527334519,
       "values": [

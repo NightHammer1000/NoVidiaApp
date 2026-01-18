@@ -223,35 +223,51 @@
                                     
 
 
-                                    <!-- Settings Section -->
-                                    <Border Classes="card"
-                                            IsVisible="{Binding SelectedProfileDetails, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                        <StackPanel Spacing="12">
-                                            <TextBlock Text="PROFILE SETTINGS" 
-                                                       Classes="caption" 
-                                                       Foreground="{StaticResource SecondaryBrush}"
-                                                       FontWeight="SemiBold" />
-                                            
-                                            <!-- Empty State -->
-                                            <TextBlock Text="No custom settings in this profile."
-                                                       Classes="secondary"
-                                                       IsVisible="{Binding SelectedProfileDetails.Settings.Count, Converter={x:Static ObjectConverters.IsNull}, FallbackValue=True}" />
-                                            
-                                            <!-- Settings List -->
-                                            <ItemsControl ItemsSource="{Binding Settings}">
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate x:DataType="vm:SettingItemViewModel">
-                                                        <controls:SettingCard SettingName="{Binding Name}"
-                                                                              Description="{Binding Description}"
-                                                                              ValueOptions="{Binding ValueOptions}"
-                                                                              SelectedValue="{Binding SelectedValue, Mode=TwoWay}"
-                                                                              IsModified="{Binding IsModified}"
-                                                                              Margin="0,4" />
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                        </StackPanel>
-                                    </Border>
+                                    <!-- Settings by Category -->
+                                    <StackPanel Spacing="0"
+                                                IsVisible="{Binding SelectedProfileDetails, Converter={x:Static ObjectConverters.IsNotNull}}">
+
+                                        <!-- Empty State -->
+                                        <TextBlock Text="No custom settings in this profile."
+                                                   Classes="secondary"
+                                                   Margin="0,8"
+                                                   IsVisible="{Binding !Settings.Count}" />
+
+                                        <!-- Performance Category -->
+                                        <controls:CategorySection Title="PERFORMANCE"
+                                                                  AccentBrush="{StaticResource PrimaryBrush}"
+                                                                  Settings="{Binding PerformanceSettings}"
+                                                                  IsExpanded="True"
+                                                                  IsVisible="{Binding PerformanceSettings.Count}" />
+
+                                        <!-- Quality Category -->
+                                        <controls:CategorySection Title="QUALITY"
+                                                                  AccentBrush="{StaticResource SecondaryBrush}"
+                                                                  Settings="{Binding QualitySettings}"
+                                                                  IsExpanded="True"
+                                                                  IsVisible="{Binding QualitySettings.Count}" />
+
+                                        <!-- Display Category -->
+                                        <controls:CategorySection Title="DISPLAY"
+                                                                  AccentBrush="{StaticResource InfoBrush}"
+                                                                  Settings="{Binding DisplaySettings}"
+                                                                  IsExpanded="True"
+                                                                  IsVisible="{Binding DisplaySettings.Count}" />
+
+                                        <!-- DLSS Category -->
+                                        <controls:CategorySection Title="DLSS"
+                                                                  AccentBrush="{StaticResource SecondaryBrush}"
+                                                                  Settings="{Binding DlssSettings}"
+                                                                  IsExpanded="True"
+                                                                  IsVisible="{Binding DlssSettings.Count}" />
+
+                                        <!-- VR Category -->
+                                        <controls:CategorySection Title="VR"
+                                                                  AccentBrush="{StaticResource InfoBrush}"
+                                                                  Settings="{Binding VrSettings}"
+                                                                  IsExpanded="True"
+                                                                  IsVisible="{Binding VrSettings.Count}" />
+                                    </StackPanel>
 
                                 </StackPanel>
                             </ScrollViewer>

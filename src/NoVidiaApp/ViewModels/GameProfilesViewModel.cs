@@ -63,7 +63,7 @@ public partial class GameProfilesViewModel(
     /// Gets or sets the collection of visible profile summaries.
     /// </summary>
     [ObservableProperty]
-    private ObservableCollection<ProfileSummary> _profiles = new();
+    private ObservableCollection<ProfileSummary> _profiles = [];
 
     /// <summary>
     /// Gets or sets the currently selected profile summary.
@@ -80,7 +80,32 @@ public partial class GameProfilesViewModel(
     /// <summary>
     /// Settings for the selected profile wrapped in ViewModels.
     /// </summary>
-    public ObservableCollection<SettingItemViewModel> Settings { get; } = new();
+    public ObservableCollection<SettingItemViewModel> Settings { get; } = [];
+
+    /// <summary>
+    /// Performance category settings for the selected profile.
+    /// </summary>
+    public ObservableCollection<SettingItemViewModel> PerformanceSettings { get; } = [];
+
+    /// <summary>
+    /// Quality category settings for the selected profile.
+    /// </summary>
+    public ObservableCollection<SettingItemViewModel> QualitySettings { get; } = [];
+
+    /// <summary>
+    /// Display category settings for the selected profile.
+    /// </summary>
+    public ObservableCollection<SettingItemViewModel> DisplaySettings { get; } = [];
+
+    /// <summary>
+    /// DLSS category settings for the selected profile.
+    /// </summary>
+    public ObservableCollection<SettingItemViewModel> DlssSettings { get; } = [];
+
+    /// <summary>
+    /// VR category settings for the selected profile.
+    /// </summary>
+    public ObservableCollection<SettingItemViewModel> VrSettings { get; } = [];
 
     /// <summary>
     /// Gets or sets the search text used to filter the profiles list.
@@ -289,11 +314,29 @@ private async Task LoadProfileDetailsAsync(string profileName, CancellationToken
             SelectedProfileDetails = details;
 
             Settings.Clear();
+            PerformanceSettings.Clear();
+            QualitySettings.Clear();
+            DisplaySettings.Clear();
+            DlssSettings.Clear();
+            VrSettings.Clear();
+
             if (details != null)
             {
                 foreach (var state in details.Settings.OrderBy(s => s.Definition.Category).ThenBy(s => s.Definition.Name))
                 {
-                    Settings.Add(new SettingItemViewModel(state));
+                    var vm = new SettingItemViewModel(state);
+                    Settings.Add(vm);
+
+                    var targetCollection = state.Definition.Category switch
+                    {
+                        SettingCategory.Performance => PerformanceSettings,
+                        SettingCategory.Quality => QualitySettings,
+                        SettingCategory.Display => DisplaySettings,
+                        SettingCategory.Dlss => DlssSettings,
+                        SettingCategory.Vr => VrSettings,
+                        _ => PerformanceSettings
+                    };
+                    targetCollection.Add(vm);
                 }
             }
         }

@@ -141,12 +141,16 @@ public partial class DriverUpdaterViewModel : ViewModelBase, IDisposable
     /// Gets or sets the local file path where the driver was downloaded.
     /// </summary>
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(InstallDriverCommand))]
+    [NotifyCanExecuteChangedFor(nameof(InstallDriverSilentCommand))]
     private string? _downloadedFilePath;
 
     /// <summary>
     /// Gets or sets a value indicating whether the downloaded driver is ready for installation.
     /// </summary>
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(InstallDriverCommand))]
+    [NotifyCanExecuteChangedFor(nameof(InstallDriverSilentCommand))]
     private bool _canInstall;
 
     /// <summary>
@@ -403,6 +407,46 @@ public partial class DriverUpdaterViewModel : ViewModelBase, IDisposable
         {
             System.Diagnostics.Process.Start("explorer.exe", folder);
         }
+    }
+
+    /// <summary>
+    /// Cancels the current download operation.
+    /// </summary>
+    [RelayCommand]
+    private void CancelDownload()
+    {
+        _downloadCts?.Cancel();
+    }
+
+    /// <summary>
+    /// Launches the NVIDIA installer with full UI.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanRunInstall))]
+    private void InstallDriver()
+    {
+        if (string.IsNullOrEmpty(DownloadedFilePath) || !File.Exists(DownloadedFilePath)) return;
+
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = DownloadedFilePath,
+            UseShellExecute = true
+        });
+    }
+
+    /// <summary>
+    /// Launches the NVIDIA installer in silent/express mode.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanRunInstall))]
+    private void InstallDriverSilent()
+    {
+        if (string.IsNullOrEmpty(DownloadedFilePath) || !File.Exists(DownloadedFilePath)) return;
+
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = DownloadedFilePath,
+            Arguments = "-s",
+            UseShellExecute = true
+        });
     }
 
     public void Dispose()

@@ -1,6 +1,7 @@
-using System.Reflection;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using NoVidiaApp.Core.Data;
 using NoVidiaApp.Core.Models;
 
 namespace NoVidiaApp.Core.Services;
@@ -83,33 +84,19 @@ public sealed class SettingsMetaService : ISettingsMetaService
     }
 
     /// <summary>
-    /// Loads setting metadata from embedded resources or a development fallback path.
+    /// Loads setting metadata from the inline JSON data.
     /// </summary>
     /// <returns>The populated metadata container.</returns>
     private MetaData LoadMetaData()
     {
         var data = new MetaData();
-        var assembly = Assembly.GetExecutingAssembly();
-        var resourceName = "NoVidiaApp.Core.Data.CuratedSettings.json";
 
-        System.Diagnostics.Debug.WriteLine($"SettingsMetaService: Loading metadata from '{resourceName}'");
+        System.Diagnostics.Debug.WriteLine($"SettingsMetaService: Loading metadata from inline data");
 
-        using var stream = assembly.GetManifestResourceStream(resourceName);
-        if (stream is null)
-        {
-            System.Diagnostics.Debug.WriteLine($"SettingsMetaService: Embedded resource not found, trying file system fallback");
-            // Fallback: try loading from file system (for development)
-            var path = Path.Combine(AppContext.BaseDirectory, "Data", "CuratedSettings.json");
-            if (File.Exists(path))
-            {
-                using var fileStream = File.OpenRead(path);
-                ParseSettings(fileStream, data);
-            }
-            return data;
-        }
-
-        System.Diagnostics.Debug.WriteLine($"SettingsMetaService: Found embedded resource, parsing...");
+        var jsonBytes = Encoding.UTF8.GetBytes(CuratedSettingsData.Json);
+        using var stream = new MemoryStream(jsonBytes);
         ParseSettings(stream, data);
+
         System.Diagnostics.Debug.WriteLine($"SettingsMetaService: Loaded {data.List.Count} settings");
         return data;
     }
@@ -197,6 +184,7 @@ public sealed class SettingsMetaService : ISettingsMetaService
             Name = element.GetProperty("name").GetString()!,
             Description = element.GetProperty("description").GetString()!,
             Category = category,
+            Subcategory = element.TryGetProperty("subcategory", out var sub) ? sub.GetString() : null,
             IsAdvanced = element.TryGetProperty("isAdvanced", out var adv) && adv.GetBoolean(),
             Values = values,
             DefaultValue = defaultValue

@@ -126,6 +126,11 @@ public partial class SettingItemViewModel : ObservableObject
     public SettingCategory Category => Definition.Category;
 
     /// <summary>
+    /// The setting's subcategory for visual grouping.
+    /// </summary>
+    public string? Subcategory => Definition.Subcategory;
+
+    /// <summary>
     /// Whether this is an advanced setting.
     /// </summary>
     public bool IsAdvanced => Definition.IsAdvanced;

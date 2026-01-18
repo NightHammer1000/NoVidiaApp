@@ -178,7 +178,7 @@ public partial class GlobalProfileViewModel(
 
         if (_profile is null) return;
 
-        foreach (var state in _profile.Settings.Where(s => !s.Definition.IsAdvanced))
+        foreach (var state in _profile.Settings)
         {
             var vm = new SettingItemViewModel(state, OnSettingChanged);
 

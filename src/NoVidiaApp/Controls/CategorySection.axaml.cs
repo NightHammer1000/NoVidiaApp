@@ -2,7 +2,13 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Threading;
+using NoVidiaApp.ViewModels;
 using System.Collections;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.Linq;
 
 namespace NoVidiaApp.Controls;
 
@@ -51,12 +57,30 @@ public partial class CategorySection : UserControl
     private string _expandIndicator = "^";
 
     /// <summary>
+    /// Stores the grouped settings by subcategory.
+    /// </summary>
+    private ObservableCollection<SubcategoryGroupModel> _groupedSettings = [];
+
+    /// <summary>
+    /// Tracks whether a grouped settings update is pending.
+    /// </summary>
+    private bool _updatePending;
+
+    /// <summary>
     /// Identifies the <see cref="ExpandIndicator"/> direct property.
     /// </summary>
     public static readonly DirectProperty<CategorySection, string> ExpandIndicatorProperty =
         AvaloniaProperty.RegisterDirect<CategorySection, string>(
             nameof(ExpandIndicator),
             o => o.ExpandIndicator);
+
+    /// <summary>
+    /// Identifies the <see cref="GroupedSettings"/> direct property.
+    /// </summary>
+    public static readonly DirectProperty<CategorySection, ObservableCollection<SubcategoryGroupModel>> GroupedSettingsProperty =
+        AvaloniaProperty.RegisterDirect<CategorySection, ObservableCollection<SubcategoryGroupModel>>(
+            nameof(GroupedSettings),
+            o => o.GroupedSettings);
 
     /// <summary>
     /// Gets or sets the title displayed in the section header.
@@ -113,11 +137,32 @@ public partial class CategorySection : UserControl
     }
 
     /// <summary>
+    /// Gets the settings grouped by subcategory.
+    /// </summary>
+    public ObservableCollection<SubcategoryGroupModel> GroupedSettings
+    {
+        get => _groupedSettings;
+        private set => SetAndRaise(GroupedSettingsProperty, ref _groupedSettings, value);
+    }
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="CategorySection"/> control.
     /// </summary>
     public CategorySection()
     {
         InitializeComponent();
+    }
+
+    /// <inheritdoc/>
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+
+        // Unsubscribe to prevent memory leaks
+        if (Settings is INotifyCollectionChanged collection)
+        {
+            collection.CollectionChanged -= OnSettingsCollectionChanged;
+        }
     }
 
     /// <summary>
@@ -127,11 +172,70 @@ public partial class CategorySection : UserControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        
+
         if (change.Property == IsExpandedProperty)
         {
             ExpandIndicator = IsExpanded ? "^" : "v";
         }
+        else if (change.Property == SettingsProperty)
+        {
+            // Unsubscribe from old collection
+            if (change.OldValue is INotifyCollectionChanged oldCollection)
+            {
+                oldCollection.CollectionChanged -= OnSettingsCollectionChanged;
+            }
+
+            // Subscribe to new collection
+            if (change.NewValue is INotifyCollectionChanged newCollection)
+            {
+                newCollection.CollectionChanged += OnSettingsCollectionChanged;
+            }
+
+            UpdateGroupedSettings();
+        }
+    }
+
+    /// <summary>
+    /// Handles collection changed events from the Settings collection.
+    /// Uses debouncing to avoid redundant updates when many items are added.
+    /// </summary>
+    private void OnSettingsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (_updatePending) return;
+
+        _updatePending = true;
+        Dispatcher.UIThread.Post(() =>
+        {
+            UpdateGroupedSettings();
+            _updatePending = false;
+        }, DispatcherPriority.Background);
+    }
+
+    /// <summary>
+    /// Groups settings by subcategory and updates the GroupedSettings collection.
+    /// </summary>
+    private void UpdateGroupedSettings()
+    {
+        var newGroups = new ObservableCollection<SubcategoryGroupModel>();
+
+        if (Settings is IEnumerable<SettingItemViewModel> settings)
+        {
+            var groups = settings
+                .GroupBy(s => s.Subcategory ?? string.Empty)
+                .OrderBy(g => string.IsNullOrEmpty(g.Key) ? 1 : 0) // Subcategorized items first
+                .ThenBy(g => g.Key);
+
+            foreach (var group in groups)
+            {
+                newGroups.Add(new SubcategoryGroupModel
+                {
+                    Title = string.IsNullOrEmpty(group.Key) ? null : group.Key,
+                    Settings = new ObservableCollection<SettingItemViewModel>(group)
+                });
+            }
+        }
+
+        GroupedSettings = newGroups;
     }
 
     /// <summary>

@@ -107,7 +107,16 @@ public partial class App : Application
             // Handle start minimized (from Task Scheduler)
             if (desktop.Args?.Contains("--minimized") == true)
             {
-                mainWindow.WindowState = WindowState.Minimized;
+                if (mainViewModel.Settings.MinimizeToTray)
+                {
+                    // Hide to tray after window opens (Hide() only works after window is shown)
+                    mainWindow.Opened += (_, _) => mainWindow.Hide();
+                }
+                else
+                {
+                    // Just minimize to taskbar
+                    mainWindow.WindowState = WindowState.Minimized;
+                }
             }
         }
 

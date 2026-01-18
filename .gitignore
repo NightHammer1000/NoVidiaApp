@@ -506,3 +506,4 @@ ai-todo.md
 convert_icon.py
 
 # End of https://www.toptal.com/developers/gitignore/api/visualstudio,visualstudiocode,csharp,rider
+tools/.cache/

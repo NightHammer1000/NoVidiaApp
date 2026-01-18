@@ -39,19 +39,14 @@
                 </Grid>
             </Button>
 
-            <!-- Content (settings list) -->
+            <!-- Content (settings grouped by subcategory) -->
             <StackPanel IsVisible="{Binding #Root.IsExpanded}" Margin="0,6,0,0">
-                <ItemsControl ItemsSource="{Binding #Root.Settings}">
+                <ItemsControl ItemsSource="{Binding #Root.GroupedSettings}">
                     <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:SettingItemViewModel">
-                            <controls:SettingCard SettingName="{Binding Name}"
-                                                  Description="{Binding Description}"
-                                                  ValueOptions="{Binding ValueOptions}"
-                                                  SelectedValue="{Binding SelectedValue, Mode=TwoWay}"
-                                                  IsModified="{Binding IsModified}"
-                                                  IsBooleanSetting="{Binding IsBooleanSetting}"
-                                                  IsChecked="{Binding IsChecked, Mode=TwoWay}"
-                                                  Margin="0,2" />
+                        <DataTemplate x:DataType="vm:SubcategoryGroupModel">
+                            <controls:SubcategoryGroup Title="{Binding Title}"
+                                                       Settings="{Binding Settings}"
+                                                       Margin="0,0,0,4" />
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
