@@ -1,73 +1,75 @@
-using NvAPIWrapper;
+using System.Text;
 
 namespace NoVidiaApp.Native;
 
 /// <summary>
 /// Provides information about the installed NVIDIA driver and GPU.
 /// </summary>
-/// <remarks>
-/// This class contains thread-safe static helpers that query NVAPI on demand.
-/// It serves as a lightweight utility for checking environment compatibility.
-/// </remarks>
 public static class NvidiaDriverInfo
 {
-    /// <summary>
-    /// Gets a value indicating whether an NVIDIA GPU and driver are available and functional.
-    /// </summary>
-    /// <value>
-    /// <c>true</c> if NVAPI was successfully initialized; otherwise, <c>false</c>.
-    /// </value>
-    /// <remarks>
-    /// This property is thread-safe and safe to call repeatedly; initialization is handled internally.
-    /// </remarks>
-    public static bool IsAvailable => TryInitialize();
+    private static bool? _isAvailable;
+    private static string? _driverVersion;
+    private static string? _driverBranch;
 
+    /// <summary>
+    /// Gets a value indicating whether an NVIDIA GPU and driver are available.
+    /// </summary>
+    public static bool IsAvailable
+    {
+        get
+        {
+            if (_isAvailable.HasValue)
+                return _isAvailable.Value;
+
+            _isAvailable = TryInitialize();
+            return _isAvailable.Value;
+        }
+    }
 
     /// <summary>
     /// Gets the formatted driver version string (e.g., "566.14").
     /// </summary>
-    /// <value>
-    /// The dotted driver version string, or <c>null</c> if it cannot be retrieved.
-    /// </value>
-    public static string? DriverVersion => TryGetDriverVersion();
+    public static string? DriverVersion
+    {
+        get
+        {
+            if (_driverVersion != null)
+                return _driverVersion;
+
+            if (!IsAvailable)
+                return null;
+
+            TryGetDriverInfo();
+            return _driverVersion;
+        }
+    }
 
     /// <summary>
     /// Gets the driver branch string (e.g., "r560_00").
     /// </summary>
-    /// <value>
-    /// The driver branch version, or <c>null</c> if it cannot be retrieved.
-    /// </value>
-    public static string? DriverBranch => TryGetString(static () => NVIDIA.DriverBranchVersion);
+    public static string? DriverBranch
+    {
+        get
+        {
+            if (_driverBranch != null)
+                return _driverBranch;
 
-    /// <summary>
-    /// Gets the NVAPI interface version string.
-    /// </summary>
-    /// <value>
-    /// The NVAPI interface version, or <c>null</c> if it cannot be retrieved.
-    /// </value>
-    public static string? InterfaceVersion => TryGetString(static () => NVIDIA.InterfaceVersionString);
+            if (!IsAvailable)
+                return null;
 
-    /// <summary>
-    /// Initializes the NVAPI library.
-    /// </summary>
-    /// <returns>
-    /// <c>true</c> if initialization succeeded; otherwise, <c>false</c>.
-    /// </returns>
-    /// <remarks>
-    /// While initialization is handled lazily by most properties, this can be called
-    /// at application startup to verify compatibility early.
-    /// </remarks>
-    public static bool Initialize() => TryInitialize();
+            TryGetDriverInfo();
+            return _driverBranch;
+        }
+    }
 
-    /// <summary>
-    /// Attempts to initialize NVAPI and returns whether it succeeded.
-    /// </summary>
+    public static bool Initialize() => IsAvailable;
+
     private static bool TryInitialize()
     {
         try
         {
-            NVIDIA.Initialize();
-            return true;
+            var status = NvapiDrsWrapper.NvAPI_Initialize?.Invoke();
+            return status == NvAPI_Status.NVAPI_OK;
         }
         catch
         {
@@ -75,54 +77,35 @@ public static class NvidiaDriverInfo
         }
     }
 
-    /// <summary>
-    /// Attempts to read the driver version and formats it as a dotted string.
-    /// </summary>
-    private static string? TryGetDriverVersion()
+    private static void TryGetDriverInfo()
     {
         try
         {
-            var info = NVIDIA.DriverVersion;
-            return $"{info / 100}.{info % 100:D2}";
+            uint driverVersion = 0;
+            var branchString = new StringBuilder(64);
+            var status = NvapiDrsWrapper.SYS_GetDriverAndBranchVersion?.Invoke(ref driverVersion, branchString);
+
+            if (status == NvAPI_Status.NVAPI_OK)
+            {
+                _driverVersion = $"{driverVersion / 100}.{driverVersion % 100:D2}";
+                _driverBranch = branchString.ToString();
+            }
         }
         catch
         {
-            return null;
+            // Ignore errors
         }
     }
 
-    /// <summary>
-    /// Executes a NVAPI string getter and returns null on failure.
-    /// </summary>
-    private static string? TryGetString(Func<string> getter)
-    {
-        try
-        {
-            return getter();
-        }
-        catch
-        {
-            return null;
-        }
-    }
-
-    /// <summary>
-    /// Unloads the NVAPI library and releases associated resources.
-    /// </summary>
-    /// <remarks>
-    /// Should be called at application shutdown to ensure clean termination.
-    /// This method is thread-safe and safe to call multiple times.
-    /// </remarks>
     public static void Unload()
     {
         try
         {
-            NVIDIA.Unload();
+            NvapiDrsWrapper.Unload?.Invoke();
         }
         catch
         {
             // Ignore errors on unload
         }
     }
-
 }

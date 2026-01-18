@@ -54,7 +54,7 @@ internal static class CuratedSettingsData
       ]
     },
     {
-      "hexId": "0x10835000",
+      "hexId": "0x0005F543",
       "name": "Low Latency Mode",
       "description": "Reduces input lag by limiting pre-rendered frames. Ultra requires driver support.",
       "category": "Performance",

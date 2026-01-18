@@ -95,8 +95,7 @@ MIT License - see [LICENSE](LICENSE).
 
 ## Acknowledgments
 
-- [NVIDIA Profile Inspector](https://github.com/Orbmu2k/nvidiaProfileInspector) - The original. Years of reverse-engineering work to document driver setting IDs and values. This project wouldn't exist without it.
-- [NvAPIWrapper](https://github.com/falahati/NvAPIWrapper) - .NET wrapper for NVIDIA NVAPI
+- [NVIDIA Profile Inspector](https://github.com/Orbmu2k/nvidiaProfileInspector) - The original. Years of reverse-engineering work to document driver setting IDs and values. This project uses NPI's NVAPI wrapper code and setting definitions directly. This project wouldn't exist without it.
 - [Avalonia UI](https://avaloniaui.net/) - Cross-platform .NET UI framework
 - [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) - MVVM toolkit
 
