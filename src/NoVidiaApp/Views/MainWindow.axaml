@@ -230,7 +230,7 @@
                             <Button Classes="secondary" Command="{Binding DiscardChangesCommand}" IsEnabled="{Binding HasUnsavedChanges}">
                                 <TextBlock Text="Discard" />
                             </Button>
-                            <Button Classes="secondary" Command="{Binding ResetToDefaultsCommand}">
+                            <Button Classes="danger" Command="{Binding ResetToDefaultsCommand}">
                                 <TextBlock Text="Reset" />
                             </Button>
                             <Button Classes="primary" Command="{Binding ApplyChangesCommand}" IsEnabled="{Binding HasUnsavedChanges}">
