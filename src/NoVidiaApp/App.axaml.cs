@@ -110,7 +110,14 @@ public partial class App : Application
                 if (mainViewModel.Settings.MinimizeToTray)
                 {
                     // Hide to tray after window opens (Hide() only works after window is shown)
-                    mainWindow.Opened += (_, _) => mainWindow.Hide();
+                    // Use a named handler so we can unsubscribe after first use,
+                    // otherwise Show() would trigger this again and immediately re-hide the window
+                    void HideOnFirstOpen(object? sender, EventArgs e)
+                    {
+                        mainWindow.Opened -= HideOnFirstOpen;
+                        mainWindow.Hide();
+                    }
+                    mainWindow.Opened += HideOnFirstOpen;
                 }
                 else
                 {
