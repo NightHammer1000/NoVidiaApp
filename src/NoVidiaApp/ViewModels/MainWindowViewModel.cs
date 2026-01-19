@@ -227,7 +227,17 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     }
 
     /// <summary>
-    /// Resets the global profile to driver defaults.
+    /// Discards pending changes without saving.
+    /// </summary>
+    [RelayCommand]
+    private void DiscardChanges()
+    {
+        GlobalProfile.RevertChanges();
+        StatusMessage = "Changes discarded";
+    }
+
+    /// <summary>
+    /// Resets all NVIDIA driver settings to factory defaults.
     /// </summary>
     /// <returns>A task that represents the asynchronous operation.</returns>
     /// <remarks>
@@ -236,9 +246,9 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private async Task ResetToDefaultsAsync()
     {
-        StatusMessage = "Resetting to defaults...";
-        await GlobalProfile.ResetToDefaultsAsync();
-        StatusMessage = GlobalProfile.ErrorMessage ?? "Settings reset to driver defaults";
+        StatusMessage = "Resetting to factory defaults...";
+        await GlobalProfile.RestoreFactoryDefaultsAsync();
+        StatusMessage = GlobalProfile.ErrorMessage ?? "All settings reset to factory defaults";
     }
 
     /// <summary>

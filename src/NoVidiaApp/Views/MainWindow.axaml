@@ -227,7 +227,10 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
-                            <Button Classes="secondary" Command="{Binding ResetToDefaultsCommand}" IsEnabled="{Binding HasUnsavedChanges}">
+                            <Button Classes="secondary" Command="{Binding DiscardChangesCommand}" IsEnabled="{Binding HasUnsavedChanges}">
+                                <TextBlock Text="Discard" />
+                            </Button>
+                            <Button Classes="secondary" Command="{Binding ResetToDefaultsCommand}">
                                 <TextBlock Text="Reset" />
                             </Button>
                             <Button Classes="primary" Command="{Binding ApplyChangesCommand}" IsEnabled="{Binding HasUnsavedChanges}">
