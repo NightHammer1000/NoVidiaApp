@@ -7,8 +7,10 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
-using NoVidiaApp.Core.Models;
+using NoVidiaApp.Core.Models.Retro;
 using NoVidiaApp.Core.Services;
+using NoVidiaApp.Core.Models;
+using System.IO;
 
 namespace NoVidiaApp.ViewModels;
 
@@ -18,25 +20,23 @@ namespace NoVidiaApp.ViewModels;
 /// </summary>
 /// <param name="profileService">The NVIDIA profile service for driver interaction.</param>
 /// <param name="gameScanner">The service used to detect installed games.</param>
+/// <param name="retroToolService">Service for managing retro tool versions.</param>
+/// <param name="retroInjectionService">Service for injecting retro tools.</param>
+/// <param name="filePickerService">Service for file/folder selection.</param>
 /// <param name="logger">The logger instance for this ViewModel.</param>
 public partial class GameProfilesViewModel(
     INvidiaProfileService profileService,
     GameScannerService gameScanner,
+    IRetroToolService retroToolService,
+    IRetroInjectionService retroInjectionService,
+    IFilePickerService filePickerService,
     ILogger<GameProfilesViewModel> logger) : ViewModelBase, IDisposable
 {
-    /// <summary>
-    /// Service for interacting with NVIDIA driver profiles.
-    /// </summary>
     private readonly INvidiaProfileService _profileService = profileService;
-
-    /// <summary>
-    /// Service for scanning the system for installed games.
-    /// </summary>
     private readonly GameScannerService _gameScanner = gameScanner;
-
-    /// <summary>
-    /// Logger for recording operations and errors.
-    /// </summary>
+    private readonly IRetroToolService _retroToolService = retroToolService;
+    private readonly IRetroInjectionService _retroInjectionService = retroInjectionService;
+    private readonly IFilePickerService _filePickerService = filePickerService;
     private readonly ILogger<GameProfilesViewModel> _logger = logger;
 
     /// <summary>
@@ -106,6 +106,328 @@ public partial class GameProfilesViewModel(
     /// VR category settings for the selected profile.
     /// </summary>
     public ObservableCollection<SettingItemViewModel> VrSettings { get; } = [];
+
+    // Retro Compatibility Properties
+
+    [ObservableProperty]
+    private RetroTool? _selectedRetroTool;
+
+    [ObservableProperty]
+    private ObservableCollection<RetroToolVersion> _availableRetroVersions = [];
+
+    [ObservableProperty]
+    private RetroToolVersion? _selectedRetroVersion;
+
+    [ObservableProperty]
+    private object? _retroSettings;
+
+    [ObservableProperty]
+    private string? _detectedD3DInfo;
+
+    [ObservableProperty]
+    private string? _gameExePath;
+
+    [ObservableProperty]
+    private bool _showConflictPrompt;
+
+    [ObservableProperty]
+    private InjectionAnalysis? _pendingAnalysis;
+
+    [ObservableProperty]
+    private bool _showCleanupPrompt;
+
+    [ObservableProperty]
+    private bool _isRetroAnalysisPending;
+    
+    [ObservableProperty]
+    private ObservableCollection<string> _availableGamePaths = [];
+
+    [ObservableProperty]
+    private bool _hasMultipleGamePaths;
+
+    [ObservableProperty]
+    private ObservableCollection<string> _manualD3DVersions = ["D3D9", "D3D10", "D3D11", "D3D12"];
+
+    [ObservableProperty]
+    private string? _selectedManualD3DVersion;
+
+    [ObservableProperty]
+    private bool _showManualD3DSelection;
+    
+    public IReadOnlyList<RetroTool?> AvailableRetroTools { get; } = [null, RetroTool.Dxvk, RetroTool.DgVoodoo];
+
+    // Retro Compatibility Commands
+
+    [RelayCommand]
+    private async Task ApplyRetroToolAsync()
+    {
+        if (SelectedRetroTool == null || SelectedRetroVersion == null || RetroSettings == null || string.IsNullOrEmpty(GameExePath))
+            return;
+
+        try
+        {
+            IsRetroAnalysisPending = true;
+            ErrorMessage = null;
+
+            // First analyze for conflicts if we haven't already
+            if (PendingAnalysis == null || PendingAnalysis.GamePath != GameExePath)
+            {
+                var analysis = await _retroInjectionService.AnalyzeGameAsync(GameExePath, SelectedRetroTool.Value);
+                
+                if (analysis.RequiresConflictResolution)
+                {
+                    PendingAnalysis = analysis;
+                    ShowConflictPrompt = true;
+                    IsRetroAnalysisPending = false;
+                    return;
+                }
+                
+                // Check if we need manual D3D selection
+                if (!analysis.DetectedD3DVersions.Any() && string.IsNullOrEmpty(SelectedManualD3DVersion))
+                {
+                    PendingAnalysis = analysis;
+                    ShowManualD3DSelection = true;
+                    IsRetroAnalysisPending = false;
+                    return;
+                }
+            }
+
+            // Proceed with injection (default overwrite if no conflict prompt triggered)
+            await DoInjectAsync(ConflictResolution.Overwrite);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to apply retro tool");
+            ErrorMessage = $"Failed to apply retro tool: {ex.Message}";
+        }
+        finally
+        {
+            IsRetroAnalysisPending = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task RemoveRetroToolAsync()
+    {
+        ShowCleanupPrompt = true;
+    }
+
+    [RelayCommand]
+    private void CancelCleanup()
+    {
+        ShowCleanupPrompt = false;
+    }
+
+    [RelayCommand]
+    private async Task ConfirmCleanupAsync(CleanupScope scope)
+    {
+        if (string.IsNullOrEmpty(GameExePath)) return;
+
+        try
+        {
+            ShowCleanupPrompt = false;
+            IsRetroAnalysisPending = true;
+            
+            await _retroInjectionService.RemoveAsync(GameExePath, scope);
+            
+            // Reset state
+            SelectedRetroTool = null;
+            PendingAnalysis = null;
+            DetectedD3DInfo = null;
+            
+            // Re-analyze to confirm clean state
+            await AnalyzeGamePathAsync(GameExePath);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to remove retro tool");
+            ErrorMessage = $"Failed to remove retro tool: {ex.Message}";
+        }
+        finally
+        {
+            IsRetroAnalysisPending = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ResolveConflictAsync(ConflictResolution resolution)
+    {
+        ShowConflictPrompt = false;
+        
+        if (resolution == ConflictResolution.Abort)
+        {
+            PendingAnalysis = null;
+            return;
+        }
+
+        await DoInjectAsync(resolution);
+    }
+
+    [RelayCommand]
+    private async Task BrowseGameFolderAsync()
+    {
+        var folder = await _filePickerService.PickSingleFolderAsync("Select Game Folder");
+        if (string.IsNullOrEmpty(folder) || SelectedProfileDetails == null) return;
+
+        // Try to find matching exe from applications list
+        var appNames = SelectedProfileDetails.Applications.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        
+        var files = Directory.GetFiles(folder, "*.exe", SearchOption.TopDirectoryOnly);
+        var matchingExe = files.FirstOrDefault(f => appNames.Contains(Path.GetFileName(f)));
+
+        if (matchingExe != null)
+        {
+            GameExePath = matchingExe;
+            await AnalyzeGamePathAsync(matchingExe);
+        }
+        else
+        {
+            ErrorMessage = $"No executable matching this profile found in {folder}";
+        }
+    }
+
+    partial void OnSelectedRetroToolChanged(RetroTool? value)
+    {
+        if (value == null)
+        {
+            RetroSettings = null;
+            return;
+        }
+
+        // Load versions
+        _ = LoadRetroVersionsAsync(value.Value);
+
+        // Initialize default settings
+        RetroSettings = value.Value switch
+        {
+            RetroTool.Dxvk => new DxvkSettings 
+            { 
+                MaxFrameRate = 0, 
+                EnableHDR = false, 
+                SyncInterval = 0,
+                SamplerAnisotropy = 16,
+                MaxFeatureLevel = "11_0",
+                ShaderModel = null,
+                CustomDeviceId = null,
+                LatencySleep = "0"
+            },
+            RetroTool.DgVoodoo => new DgVoodooSettings 
+            { 
+                OutputAPI = "Direct3D 11",
+                VideoCard = "GeForce4 Ti 4800",
+                Resolution = "Max",
+                Filtering = "App driven",
+                Antialiasing = "App driven",
+                ScalingMode = "Stretched, keep Aspect Ratio",
+                Brightness = 0,
+                FpsLimit = 0
+            },
+            _ => null
+        };
+    }
+    
+    partial void OnGameExePathChanged(string? value)
+    {
+        if (!string.IsNullOrEmpty(value))
+        {
+            _ = AnalyzeGamePathAsync(value);
+        }
+    }
+
+    private async Task LoadRetroVersionsAsync(RetroTool tool)
+    {
+        try
+        {
+            var versions = await _retroToolService.GetDownloadedVersionsAsync(tool);
+            AvailableRetroVersions = new ObservableCollection<RetroToolVersion>(versions.OrderByDescending(v => v.Version));
+            SelectedRetroVersion = AvailableRetroVersions.FirstOrDefault();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to load retro tool versions");
+        }
+    }
+
+    private async Task AnalyzeGamePathAsync(string path)
+    {
+        if (string.IsNullOrEmpty(path)) return;
+
+        try
+        {
+            IsRetroAnalysisPending = true;
+            
+            // Check current status first
+            var status = await _retroInjectionService.GetStatusAsync(path);
+            if (status != null)
+            {
+                SelectedRetroTool = status.Tool;
+                // We might need to load versions to select the correct one
+                await LoadRetroVersionsAsync(status.Tool);
+                SelectedRetroVersion = AvailableRetroVersions.FirstOrDefault(v => v.Version == status.Version);
+                
+                // TODO: Load settings from status.ConfigPath if we implemented config parsing
+                // For now, we use defaults as config parsing wasn't in the immediate plan
+            }
+
+            // If we have a tool selected, analyze it
+            if (SelectedRetroTool.HasValue)
+            {
+                var analysis = await _retroInjectionService.AnalyzeGameAsync(path, SelectedRetroTool.Value);
+                DetectedD3DInfo = $"D3D: {string.Join(", ", analysis.DetectedD3DVersions)} ({analysis.Bitness})";
+                
+                if (!analysis.DetectedD3DVersions.Any())
+                {
+                    DetectedD3DInfo = $"Unknown D3D ({analysis.Bitness}) - Manual Selection Required";
+                }
+            }
+            else
+            {
+                // Default to DXVK analysis to show info
+                var analysis = await _retroInjectionService.AnalyzeGameAsync(path, RetroTool.Dxvk);
+                DetectedD3DInfo = $"D3D: {string.Join(", ", analysis.DetectedD3DVersions)} ({analysis.Bitness})";
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to analyze game path");
+            DetectedD3DInfo = "Analysis Failed";
+        }
+        finally
+        {
+            IsRetroAnalysisPending = false;
+        }
+    }
+
+    private async Task DoInjectAsync(ConflictResolution resolution)
+    {
+        if (string.IsNullOrEmpty(GameExePath) || !SelectedRetroTool.HasValue || SelectedRetroVersion == null || RetroSettings == null)
+            return;
+
+        try
+        {
+            IsRetroAnalysisPending = true;
+            await _retroInjectionService.InjectAsync(
+                GameExePath, 
+                SelectedRetroTool.Value, 
+                SelectedRetroVersion.Version, 
+                RetroSettings, 
+                resolution,
+                SelectedManualD3DVersion);
+
+            await AnalyzeGamePathAsync(GameExePath);
+            PendingAnalysis = null;
+            ShowManualD3DSelection = false;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to inject retro tool");
+            ErrorMessage = $"Injection failed: {ex.Message}";
+        }
+        finally
+        {
+            IsRetroAnalysisPending = false;
+        }
+    }
 
     /// <summary>
     /// Gets or sets the search text used to filter the profiles list.
@@ -322,6 +644,12 @@ private async Task LoadProfileDetailsAsync(string profileName, CancellationToken
 
             if (details != null)
             {
+                // Reset Retro state
+                SelectedRetroTool = null;
+                GameExePath = null;
+                DetectedD3DInfo = null;
+                AvailableGamePaths.Clear();
+
                 foreach (var state in details.Settings.OrderBy(s => s.Definition.Category).ThenBy(s => s.Definition.Name))
                 {
                     var vm = new SettingItemViewModel(state);
@@ -337,6 +665,25 @@ private async Task LoadProfileDetailsAsync(string profileName, CancellationToken
                         _ => PerformanceSettings
                     };
                     targetCollection.Add(vm);
+                }
+
+                // Attempt to auto-discover game path
+                if (details.Applications.Count > 0)
+                {
+                    var paths = new List<string>();
+                    foreach (var app in details.Applications)
+                    {
+                        var knownPaths = _retroInjectionService.FindKnownPathsForExe(app);
+                        paths.AddRange(knownPaths);
+                    }
+                    
+                    AvailableGamePaths = new ObservableCollection<string>(paths.Distinct());
+                    HasMultipleGamePaths = AvailableGamePaths.Count > 1;
+                    
+                    if (AvailableGamePaths.Count == 1)
+                    {
+                        GameExePath = AvailableGamePaths[0];
+                    }
                 }
             }
         }

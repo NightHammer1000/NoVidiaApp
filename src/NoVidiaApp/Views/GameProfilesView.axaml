@@ -4,6 +4,8 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:NoVidiaApp.ViewModels"
              xmlns:models="using:NoVidiaApp.Core.Models"
+             xmlns:retro="using:NoVidiaApp.Core.Models.Retro"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
              xmlns:controls="using:NoVidiaApp.Controls"
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="700"
              x:Class="NoVidiaApp.Views.GameProfilesView"
@@ -267,6 +269,265 @@
                                                                   Settings="{Binding VrSettings}"
                                                                   IsExpanded="True"
                                                                   IsVisible="{Binding VrSettings.Count}" />
+
+                                        <!-- Retro Compatibility Category -->
+                                        <controls:CategorySection Title="RETRO COMPATIBILITY"
+                                                                  AccentBrush="#FFB900"
+                                                                  IsExpanded="True"
+                                                                  IsVisible="{Binding SelectedProfileDetails, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                            <controls:CategorySection.AdditionalContent>
+                                                <StackPanel Spacing="16" Margin="4,8">
+                                                    
+                                                    <!-- Game Path Selector (if multiple) -->
+                                                    <Grid ColumnDefinitions="*, Auto" IsVisible="{Binding HasMultipleGamePaths}">
+                                                        <ComboBox ItemsSource="{Binding AvailableGamePaths}" 
+                                                                  SelectedItem="{Binding GameExePath}"
+                                                                  HorizontalAlignment="Stretch"
+                                                                  Grid.Column="0"
+                                                                  PlaceholderText="Select Game Executable" />
+                                                    </Grid>
+                                                    
+                                                    <!-- Manual Path Browse (if none found) -->
+                                                    <StackPanel IsVisible="{Binding GameExePath, Converter={x:Static StringConverters.IsNullOrEmpty}}" Spacing="8">
+                                                        <TextBlock Text="No executable found automatically." Classes="secondary" />
+                                                        <Button Content="Browse Game Folder..." 
+                                                                Command="{Binding BrowseGameFolderCommand}"
+                                                                Classes="secondary" />
+                                                    </StackPanel>
+
+                                                    <Grid ColumnDefinitions="*, 12, *" IsVisible="{Binding GameExePath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                                        <!-- Tool Selection -->
+                                                        <StackPanel Grid.Column="0" Spacing="6">
+                                                            <TextBlock Text="Retro Tool" Classes="caption" FontWeight="SemiBold" />
+                                                            <ComboBox ItemsSource="{Binding AvailableRetroTools}"
+                                                                      SelectedItem="{Binding SelectedRetroTool}" 
+                                                                      HorizontalAlignment="Stretch">
+                                                                <ComboBox.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <TextBlock Text="{Binding, TargetNullValue='None'}" />
+                                                                    </DataTemplate>
+                                                                </ComboBox.ItemTemplate>
+                                                            </ComboBox>
+                                                        </StackPanel>
+
+                                                        <!-- Version Selection -->
+                                                        <StackPanel Grid.Column="2" Spacing="6">
+                                                            <TextBlock Text="Version" Classes="caption" FontWeight="SemiBold" />
+                                                            <ComboBox ItemsSource="{Binding AvailableRetroVersions}"
+                                                                      SelectedItem="{Binding SelectedRetroVersion}"
+                                                                      IsEnabled="{Binding SelectedRetroTool, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                                      HorizontalAlignment="Stretch">
+                                                                <ComboBox.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <TextBlock Text="{Binding Version}" />
+                                                                    </DataTemplate>
+                                                                </ComboBox.ItemTemplate>
+                                                            </ComboBox>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                    
+                                                    <!-- Info & Status -->
+                                                    <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding SelectedRetroTool, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                        <Border Background="{StaticResource SurfaceElevatedBrush}" CornerRadius="4" Padding="8,4" IsVisible="{Binding DetectedD3DInfo, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                                            <TextBlock Text="{Binding DetectedD3DInfo}" Classes="secondary caption" />
+                                                        </Border>
+                                                        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsRetroAnalysisPending}" VerticalAlignment="Center" Width="100" Height="4" />
+                                                    </StackPanel>
+                                                    
+                                                    <!-- Manual D3D Selection Prompt -->
+                                                    <Border Classes="card-elevated" 
+                                                            BorderBrush="{StaticResource WarningBrush}" BorderThickness="1"
+                                                            Padding="12"
+                                                            IsVisible="{Binding ShowManualD3DSelection}">
+                                                        <StackPanel Spacing="8">
+                                                            <TextBlock Text="Could not detect DirectX version. Please select manually:" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" />
+                                                            <ComboBox ItemsSource="{Binding ManualD3DVersions}" 
+                                                                      SelectedItem="{Binding SelectedManualD3DVersion}"
+                                                                      HorizontalAlignment="Stretch" />
+                                                        </StackPanel>
+                                                    </Border>
+                                                    
+                                                    <!-- Tool Settings -->
+                                                    <Expander Header="Tool Settings" 
+                                                              IsExpanded="True"
+                                                              IsVisible="{Binding RetroSettings, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                        <ContentControl Content="{Binding RetroSettings}">
+                                                            <ContentControl.DataTemplates>
+                                                                <!-- DXVK Settings -->
+                                                                <DataTemplate DataType="retro:DxvkSettings">
+                                                                    <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*,16,*" Margin="0,8">
+                                                                        <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4" Margin="0,0,0,12">
+                                                                            <TextBlock Text="Max Frame Rate" Classes="caption" />
+                                                                            <NumericUpDown Value="{Binding MaxFrameRate}" Minimum="0" Maximum="1000" Increment="1" FormatString="0" />
+                                                                        </StackPanel>
+                                                                        <StackPanel Grid.Row="0" Grid.Column="2" Spacing="4" Margin="0,0,0,12">
+                                                                            <TextBlock Text="Sync Interval" Classes="caption" />
+                                                                            <ComboBox SelectedIndex="{Binding SyncInterval}" HorizontalAlignment="Stretch">
+                                                                                <ComboBoxItem Content="Disabled (0)" />
+                                                                                <ComboBoxItem Content="Standard (1)" />
+                                                                                <ComboBoxItem Content="Half Rate (2)" />
+                                                                            </ComboBox>
+                                                                        </StackPanel>
+                                                                        
+                                                                        <CheckBox Grid.Row="1" Grid.Column="0" Content="Enable HDR" IsChecked="{Binding EnableHDR}" Margin="0,0,0,12" />
+                                                                        
+                                                                        <StackPanel Grid.Row="1" Grid.Column="2" Spacing="4" Margin="0,0,0,12">
+                                                                            <TextBlock Text="Max Feature Level" Classes="caption" />
+                                                                            <TextBox Text="{Binding MaxFeatureLevel}" Watermark="e.g. 11_0" />
+                                                                        </StackPanel>
+                                                                        
+                                                                        <StackPanel Grid.Row="2" Grid.Column="0" Spacing="4" Margin="0,0,0,12">
+                                                                            <TextBlock Text="Anisotropy" Classes="caption" />
+                                                                            <NumericUpDown Value="{Binding SamplerAnisotropy}" Minimum="1" Maximum="16" Increment="1" />
+                                                                        </StackPanel>
+                                                                        
+                                                                         <StackPanel Grid.Row="2" Grid.Column="2" Spacing="4" Margin="0,0,0,12">
+                                                                            <TextBlock Text="Latency Sleep" Classes="caption" />
+                                                                            <TextBox Text="{Binding LatencySleep}" Watermark="e.g. 0" />
+                                                                        </StackPanel>
+                                                                    </Grid>
+                                                                </DataTemplate>
+                                                                
+                                                                <!-- dgVoodoo Settings -->
+                                                                <DataTemplate DataType="retro:DgVoodooSettings">
+                                                                    <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*,16,*" Margin="0,8">
+                                                                        <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4" Margin="0,0,0,12">
+                                                                            <TextBlock Text="Output API" Classes="caption" />
+                                                                            <ComboBox SelectedItem="{Binding OutputAPI}" HorizontalAlignment="Stretch">
+                                                                                <sys:String>Direct3D 11</sys:String>
+                                                                                <sys:String>Direct3D 12</sys:String>
+                                                                                <sys:String>Vulkan</sys:String>
+                                                                                <sys:String>Best Available</sys:String>
+                                                                            </ComboBox>
+                                                                        </StackPanel>
+                                                                        <StackPanel Grid.Row="0" Grid.Column="2" Spacing="4" Margin="0,0,0,12">
+                                                                            <TextBlock Text="Video Card" Classes="caption" />
+                                                                            <TextBox Text="{Binding VideoCard}" />
+                                                                        </StackPanel>
+                                                                        
+                                                                        <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4" Margin="0,0,0,12">
+                                                                            <TextBlock Text="Resolution" Classes="caption" />
+                                                                            <TextBox Text="{Binding Resolution}" Watermark="Max, or 1920x1080" />
+                                                                        </StackPanel>
+                                                                        <StackPanel Grid.Row="1" Grid.Column="2" Spacing="4" Margin="0,0,0,12">
+                                                                            <TextBlock Text="Scaling Mode" Classes="caption" />
+                                                                            <TextBox Text="{Binding ScalingMode}" />
+                                                                        </StackPanel>
+                                                                        
+                                                                        <StackPanel Grid.Row="2" Grid.Column="0" Spacing="4" Margin="0,0,0,12">
+                                                                            <TextBlock Text="Antialiasing" Classes="caption" />
+                                                                            <ComboBox SelectedItem="{Binding Antialiasing}" HorizontalAlignment="Stretch">
+                                                                                <sys:String>App driven</sys:String>
+                                                                                <sys:String>Off</sys:String>
+                                                                                <sys:String>2x</sys:String>
+                                                                                <sys:String>4x</sys:String>
+                                                                                <sys:String>8x</sys:String>
+                                                                            </ComboBox>
+                                                                        </StackPanel>
+                                                                         <StackPanel Grid.Row="2" Grid.Column="2" Spacing="4" Margin="0,0,0,12">
+                                                                            <TextBlock Text="Filtering" Classes="caption" />
+                                                                            <ComboBox SelectedItem="{Binding Filtering}" HorizontalAlignment="Stretch">
+                                                                                <sys:String>App driven</sys:String>
+                                                                                <sys:String>Bilinear</sys:String>
+                                                                                <sys:String>Trilinear</sys:String>
+                                                                                <sys:String>Anisotropic</sys:String>
+                                                                            </ComboBox>
+                                                                        </StackPanel>
+                                                                    </Grid>
+                                                                </DataTemplate>
+                                                            </ContentControl.DataTemplates>
+                                                        </ContentControl>
+                                                    </Expander>
+
+                                                    <!-- Conflict Resolution Prompt -->
+                                                    <Border Background="{DynamicResource WarningSurfaceBrush}" 
+                                                            BorderBrush="{DynamicResource WarningBrush}"
+                                                            BorderThickness="1"
+                                                            CornerRadius="4"
+                                                            Padding="12"
+                                                            IsVisible="{Binding ShowConflictPrompt}">
+                                                        <StackPanel Spacing="8">
+                                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                                <PathIcon Data="M13,13H11V7H13M13,17H11V15H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z" Foreground="{StaticResource WarningBrush}" />
+                                                                <TextBlock Text="Conflict Detected" FontWeight="Bold" VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                            <TextBlock Text="The following files will be overwritten:" Classes="secondary" />
+                                                            <ItemsControl ItemsSource="{Binding PendingAnalysis.ConflictingDlls}">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <TextBlock Text="{Binding}" Foreground="{StaticResource WarningBrush}" Margin="20,0,0,0" FontFamily="Consolas" />
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                            
+                                                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                                                                <Button Content="Overwrite" 
+                                                                        Command="{Binding ResolveConflictCommand}" 
+                                                                        CommandParameter="{x:Static retro:ConflictResolution.Overwrite}"
+                                                                        Classes="primary" />
+                                                                <Button Content="Backup &amp; Replace" 
+                                                                        Command="{Binding ResolveConflictCommand}" 
+                                                                        CommandParameter="{x:Static retro:ConflictResolution.BackupAndReplace}" 
+                                                                        Classes="secondary" />
+                                                                <Button Content="Cancel" 
+                                                                        Command="{Binding ResolveConflictCommand}" 
+                                                                        CommandParameter="{x:Static retro:ConflictResolution.Abort}" 
+                                                                        Classes="secondary" />
+                                                            </StackPanel>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    
+                                                    <!-- Cleanup Prompt -->
+                                                    <Border Background="{DynamicResource SurfaceElevatedBrush}" 
+                                                            BorderBrush="{DynamicResource InfoBrush}"
+                                                            BorderThickness="1"
+                                                            CornerRadius="4"
+                                                            Padding="12"
+                                                            IsVisible="{Binding ShowCleanupPrompt}">
+                                                        <StackPanel Spacing="8">
+                                                            <TextBlock Text="Remove Retro Tool?" FontWeight="Bold" />
+                                                            <TextBlock Text="Choose how much to clean up:" Classes="secondary" />
+                                                            
+                                                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                                                                <Button Content="DLLs Only" 
+                                                                        Command="{Binding ConfirmCleanupCommand}" 
+                                                                        CommandParameter="{x:Static retro:CleanupScope.DllsOnly}" 
+                                                                        ToolTip.Tip="Keep config files"
+                                                                        Classes="primary" />
+                                                                <Button Content="DLLs &amp; Config" 
+                                                                        Command="{Binding ConfirmCleanupCommand}" 
+                                                                        CommandParameter="{x:Static retro:CleanupScope.DllsAndConfig}" 
+                                                                        Classes="secondary" />
+                                                                <Button Content="Full Cleanup" 
+                                                                        Command="{Binding ConfirmCleanupCommand}" 
+                                                                        CommandParameter="{x:Static retro:CleanupScope.Complete}" 
+                                                                        ToolTip.Tip="Remove backups too"
+                                                                        Classes="secondary" />
+                                                                <Button Content="Cancel" 
+                                                                        Command="{Binding CancelCleanupCommand}" 
+                                                                        Classes="secondary" />
+                                                            </StackPanel>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    
+                                                    <!-- Action Buttons -->
+                                                    <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" IsVisible="{Binding !ShowCleanupPrompt}">
+                                                        <Button Content="Remove" 
+                                                                Command="{Binding RemoveRetroToolCommand}"
+                                                                Classes="secondary"
+                                                                IsVisible="{Binding SelectedRetroTool, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                                IsEnabled="{Binding !ShowConflictPrompt}" />
+                                                                
+                                                        <Button Content="Apply to Game" 
+                                                                Command="{Binding ApplyRetroToolCommand}"
+                                                                Classes="primary"
+                                                                IsVisible="{Binding SelectedRetroTool, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                                IsEnabled="{Binding !ShowConflictPrompt}" />
+                                                    </StackPanel>
+                                                    
+                                                </StackPanel>
+                                            </controls:CategorySection.AdditionalContent>
+                                        </controls:CategorySection>
                                     </StackPanel>
 
                                 </StackPanel>
