@@ -51,6 +51,19 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
+    /// Handles pointer press on the title bar to enable window dragging.
+    /// </summary>
+    /// <param name="sender">The event source.</param>
+    /// <param name="e">The pointer pressed event data.</param>
+    public void TitleBar_PointerPressed(object? sender, Avalonia.Input.PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            BeginMoveDrag(e);
+        }
+    }
+
+    /// <summary>
     /// Intercepts window close requests to honor the close-to-tray setting.
     /// </summary>
     /// <param name="e">The event data for the close request.</param>
