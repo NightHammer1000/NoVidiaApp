@@ -76,25 +76,25 @@ public sealed class NvidiaProfileService2(
         if (string.IsNullOrWhiteSpace(profileName))
             return null;
 
-        return await _executor.EnqueueAsync(session =>
-        {
-            var profileHandle = session.FindProfileByName(profileName);
-            if (profileHandle is null)
-                return null;
+         return await _executor.EnqueueAsync(session =>
+         {
+             var profileHandle = session.FindProfileByName(profileName);
+             if (profileHandle is null)
+                 return null;
 
-            var globalProfile = session.GetGlobalProfile();
-            var info = session.GetProfileInfo(profileHandle.Value);
-            var isGlobal = profileHandle.Value == globalProfile;
+             var globalProfile = session.GetGlobalProfile();
+             var info = session.GetProfileInfo(profileHandle.Value);
+             var isGlobal = profileHandle.Value == globalProfile;
 
-            return new ProfileDetails
-            {
-                Name = info.profileName ?? "Unknown",
-                IsPredefined = info.isPredefined != 0,
-                IsGlobal = isGlobal,
-                Applications = new List<string>(), // TODO: enumerate apps if needed
-                Settings = GetSettings(session, profileHandle.Value)
-            };
-        }, ct);
+             return new ProfileDetails
+             {
+                 Name = info.profileName ?? "Unknown",
+                 IsPredefined = info.isPredefined != 0,
+                 IsGlobal = isGlobal,
+                 Applications = session.EnumerateApplications(profileHandle.Value),
+                 Settings = GetSettings(session, profileHandle.Value)
+             };
+         }, ct);
     }
 
     public async Task<ProfileDetails> CreateProfileAsync(string profileName, string executablePath, CancellationToken ct = default)

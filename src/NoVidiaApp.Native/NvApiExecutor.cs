@@ -312,28 +312,62 @@ public readonly struct NvApiSession(IntPtr sessionHandle)
             throw new InvalidOperationException($"DRS_RestoreAllDefaults failed: {status}");
     }
 
-    public IEnumerable<IntPtr> EnumerateProfiles()
-    {
-        uint index = 0;
-        while (true)
-        {
-            var profileHandle = IntPtr.Zero;
-            var status = NvapiDrsWrapper.DRS_EnumProfiles(Handle, index, ref profileHandle);
-            if (status == NvAPI_Status.NVAPI_END_ENUMERATION)
-                yield break;
-            if (status != NvAPI_Status.NVAPI_OK)
-                throw new InvalidOperationException($"DRS_EnumProfiles failed: {status}");
-            yield return profileHandle;
-            index++;
-        }
-    }
+     public IEnumerable<IntPtr> EnumerateProfiles()
+     {
+         uint index = 0;
+         while (true)
+         {
+             var profileHandle = IntPtr.Zero;
+             var status = NvapiDrsWrapper.DRS_EnumProfiles(Handle, index, ref profileHandle);
+             if (status == NvAPI_Status.NVAPI_END_ENUMERATION)
+                 yield break;
+             if (status != NvAPI_Status.NVAPI_OK)
+                 throw new InvalidOperationException($"DRS_EnumProfiles failed: {status}");
+             yield return profileHandle;
+             index++;
+         }
+     }
 
-    public NVDRS_PROFILE GetProfileInfo(IntPtr profileHandle)
-    {
-        var info = new NVDRS_PROFILE { version = NvapiDrsWrapper.NVDRS_PROFILE_VER };
-        var status = NvapiDrsWrapper.DRS_GetProfileInfo(Handle, profileHandle, ref info);
-        if (status != NvAPI_Status.NVAPI_OK)
-            throw new InvalidOperationException($"DRS_GetProfileInfo failed: {status}");
-        return info;
-    }
+     public NVDRS_PROFILE GetProfileInfo(IntPtr profileHandle)
+     {
+         var info = new NVDRS_PROFILE { version = NvapiDrsWrapper.NVDRS_PROFILE_VER };
+         var status = NvapiDrsWrapper.DRS_GetProfileInfo(Handle, profileHandle, ref info);
+         if (status != NvAPI_Status.NVAPI_OK)
+             throw new InvalidOperationException($"DRS_GetProfileInfo failed: {status}");
+         return info;
+     }
+
+     /// <summary>
+     /// Enumerates all applications associated with a profile.
+     /// </summary>
+     /// <param name="profileHandle">Handle to the profile.</param>
+     /// <returns>List of executable filenames (e.g., "game.exe") - NOT full paths.</returns>
+     public IReadOnlyList<string> EnumerateApplications(IntPtr profileHandle)
+     {
+         var result = new List<string>();
+         var info = GetProfileInfo(profileHandle);  // Already exists, returns NVDRS_PROFILE
+
+         if (info.numOfApps == 0)
+             return result;
+
+         var apps = new NVDRS_APPLICATION_V4[info.numOfApps];
+         for (int i = 0; i < apps.Length; i++)
+             apps[i].version = NvapiDrsWrapper.NVDRS_APPLICATION_VER;
+
+         uint appCount = info.numOfApps;
+         var status = NvapiDrsWrapper.DRS_EnumApplications(
+             Handle, profileHandle, 0, ref appCount, ref apps);  // Use Handle, not _hSession
+
+         if (status == NvAPI_Status.NVAPI_OK)
+         {
+             foreach (var app in apps)
+             {
+                 // appName contains the executable filename (e.g., "game.exe")
+                 // NOT full path - NVAPI stores filename only in profile associations
+                 if (!string.IsNullOrEmpty(app.appName))
+                     result.Add(app.appName);
+             }
+         }
+         return result;
+     }
 }
