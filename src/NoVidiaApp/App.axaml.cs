@@ -200,6 +200,17 @@ public partial class App : Application
 
         services.AddSingleton<IDriverUpdateService, DriverUpdateService>();
 
+        // Retro Tools
+        services.AddSingleton<IRetroToolService, RetroToolService>();
+        services.AddSingleton<IRetroInjectionService, RetroInjectionService>();
+
+        services.AddHttpClient("GitHub", client =>
+        {
+            client.BaseAddress = new Uri("https://api.github.com/");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("NoVidiaApp/1.0");
+            client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+        });
+
         // Game Scanners
         services.AddSingleton<IGameScanner, NoVidiaApp.Core.Services.GameScanners.SteamScanner>();
         services.AddSingleton<IGameScanner, NoVidiaApp.Core.Services.GameScanners.EpicScanner>();
@@ -214,6 +225,7 @@ public partial class App : Application
         services.AddTransient<DriverUpdaterViewModel>();
         services.AddTransient<SettingsViewModel>();
         services.AddTransient<AboutViewModel>();
+        services.AddTransient<RetroViewModel>();
     }
 
     /// <summary>

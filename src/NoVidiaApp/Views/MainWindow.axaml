@@ -125,6 +125,21 @@
                             </StackPanel>
                         </Button>
 
+                        <!-- Retro Tools - Index 5 -->
+                        <Button Classes="icon" 
+                                Classes.active="{Binding SelectedNavIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=5}"
+                                Command="{Binding NavigateToRetroCommand}"
+                                ToolTip.Tip="Retro Tools"
+                                AutomationProperties.Name="Retro Tools"
+                                HorizontalAlignment="Stretch"
+                                CornerRadius="12"
+                                Height="64">
+                            <StackPanel Spacing="6">
+                                <PathIcon Data="M12,3V13.55C11.41,13.21 10.73,13 10,13A4,4 0 0,0 6,17A4,4 0 0,0 10,21A4,4 0 0,0 14,17V7H18V3H12Z" Height="24" Width="24"/>
+                                <TextBlock Text="Retro" FontSize="10" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
                     </StackPanel>
 
                     <!-- Bottom Actions -->
@@ -210,6 +225,10 @@
                         <views:AboutView
                             DataContext="{Binding About}"
                             IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectedNavIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=4}" />
+                            
+                        <views:RetroView 
+                            DataContext="{Binding Retro}"
+                            IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectedNavIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=5}" />
                     </Grid>
                 </ContentControl>
 

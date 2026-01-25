@@ -1,0 +1,157 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:NoVidiaApp.ViewModels"
+             xmlns:m="using:NoVidiaApp.Core.Models.Retro"
+             xmlns:c="using:NoVidiaApp.Converters"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="NoVidiaApp.Views.RetroView"
+             x:DataType="vm:RetroViewModel"
+             x:CompileBindings="True">
+
+    <UserControl.Resources>
+        <c:EnumEqualsConverter x:Key="EnumEqualsConverter" />
+    </UserControl.Resources>
+
+    <Grid RowDefinitions="Auto, *">
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,16" Spacing="16">
+            <StackPanel>
+                <TextBlock Text="Retro Tools" Classes="subheading" />
+                <TextBlock Text="Download and manage compatibility layers for older games." 
+                           Classes="secondary" Margin="0,4,0,0" />
+            </StackPanel>
+
+            <!-- Tool Selector -->
+            <Border Classes="card" Padding="12">
+                <StackPanel Orientation="Horizontal" Spacing="24">
+                    <RadioButton Content="DXVK" 
+                                 GroupName="RetroTools"
+                                 IsChecked="{Binding SelectedTool, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static m:RetroTool.Dxvk}}"
+                                 IsEnabled="{Binding !IsDownloading}" />
+                    <RadioButton Content="dgVoodoo2" 
+                                 GroupName="RetroTools"
+                                 IsChecked="{Binding SelectedTool, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static m:RetroTool.DgVoodoo}}"
+                                 IsEnabled="{Binding !IsDownloading}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Global Progress Bar -->
+            <StackPanel IsVisible="{Binding IsDownloading}" Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding DownloadProgressText}" Classes="caption" />
+                    <TextBlock Text="{Binding DownloadProgressValue, StringFormat='{}{0:F0}%'}" Classes="caption" />
+                </Grid>
+                <ProgressBar Value="{Binding DownloadProgressValue}" Maximum="100" Height="4" />
+            </StackPanel>
+            
+            <!-- Error Message -->
+             <Border Background="{StaticResource ErrorSurfaceBrush}" 
+                     CornerRadius="{StaticResource RadiusSmall}" 
+                     Padding="12,8" 
+                     IsVisible="{Binding IsError}">
+                <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource ErrorBrush}" TextWrapping="Wrap" />
+            </Border>
+        </StackPanel>
+
+        <!-- Main Content -->
+        <Grid Grid.Row="1" ColumnDefinitions="*, 16, *">
+            
+            <!-- Available Versions -->
+            <Grid Grid.Column="0" RowDefinitions="Auto, *">
+                <TextBlock Grid.Row="0" Text="Available Online" Classes="h3" Margin="0,0,0,8" />
+                
+                <Border Grid.Row="1" Classes="card" Padding="0">
+                    <Grid>
+                        <!-- Loading State -->
+                        <StackPanel IsVisible="{Binding IsLoading}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
+                            <ProgressBar IsIndeterminate="True" />
+                            <TextBlock Text="{Binding StatusMessage}" Classes="secondary caption" />
+                        </StackPanel>
+
+                        <!-- Empty State -->
+                        <StackPanel IsVisible="{Binding !AvailableVersions.Count}" 
+                                    VerticalAlignment="Center" HorizontalAlignment="Center"
+                                    Opacity="{Binding IsLoading, Converter={x:Static BoolConverters.Not}}"> 
+                             <TextBlock Text="No versions found" Classes="secondary" />
+                             <Button Content="Refresh" Command="{Binding RefreshCommand}" Classes="secondary" Margin="0,8,0,0" />
+                        </StackPanel>
+
+                        <ListBox ItemsSource="{Binding AvailableVersions}" 
+                                 Background="Transparent" 
+                                 SelectionMode="Single">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="m:RetroToolVersion">
+                                    <Border Classes="setting-row" Margin="0,2">
+                                        <Grid ColumnDefinitions="*, Auto">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="{Binding Version}" FontWeight="SemiBold" />
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <TextBlock Text="{Binding ReleaseDate, StringFormat='{}{0:d}'}" Classes="caption secondary" />
+                                                    <Border Background="{StaticResource SurfaceElevatedBrush}" CornerRadius="4" Padding="4,0" IsVisible="{Binding IsStable}">
+                                                        <TextBlock Text="Stable" FontSize="10" Foreground="{StaticResource PrimaryBrush}" />
+                                                    </Border>
+                                                </StackPanel>
+                                            </StackPanel>
+                                            
+                                            <Button Grid.Column="1" 
+                                                    Classes="icon"
+                                                    Command="{Binding $parent[UserControl].((vm:RetroViewModel)DataContext).DownloadVersionCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip.Tip="Download"
+                                                    IsEnabled="{Binding !$parent[UserControl].((vm:RetroViewModel)DataContext).IsDownloading}">
+                                                <PathIcon Data="{StaticResource ArrowDownloadRegular}" />
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Downloaded Versions -->
+            <Grid Grid.Column="2" RowDefinitions="Auto, *">
+                <TextBlock Grid.Row="0" Text="Installed Locally" Classes="h3" Margin="0,0,0,8" />
+                
+                <Border Grid.Row="1" Classes="card" Padding="0">
+                    <Grid>
+                        <StackPanel IsVisible="{Binding !DownloadedVersions.Count}" 
+                                    VerticalAlignment="Center" HorizontalAlignment="Center">
+                             <TextBlock Text="No installed versions" Classes="secondary" />
+                        </StackPanel>
+
+                        <ListBox ItemsSource="{Binding DownloadedVersions}" 
+                                 Background="Transparent"
+                                 SelectionMode="Single">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="m:RetroToolVersion">
+                                    <Border Classes="setting-row" Margin="0,2">
+                                        <Grid ColumnDefinitions="*, Auto">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="{Binding Version}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Architecture}" Classes="caption secondary" />
+                                            </StackPanel>
+                                            
+                                            <Button Grid.Column="1" 
+                                                    Classes="icon"
+                                                    Command="{Binding $parent[UserControl].((vm:RetroViewModel)DataContext).DeleteVersionCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip.Tip="Delete"
+                                                    Foreground="{StaticResource ErrorBrush}">
+                                                <PathIcon Data="{StaticResource DeleteRegular}" />
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </Border>
+            </Grid>
+            
+        </Grid>
+    </Grid>
+</UserControl>

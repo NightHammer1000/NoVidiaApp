@@ -78,6 +78,11 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     public AboutViewModel About { get; }
 
     /// <summary>
+    /// Gets the retro view model for managing DXVK and dgVoodoo versions.
+    /// </summary>
+    public RetroViewModel Retro { get; }
+
+    /// <summary>
     /// Gets a value indicating whether the application is exiting explicitly.
     /// </summary>
     public bool IsExiting { get; private set; }
@@ -96,13 +101,15 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// <param name="driverUpdaterViewModel">The driver updater view model.</param>
     /// <param name="settingsViewModel">The settings view model.</param>
     /// <param name="aboutViewModel">The about view model.</param>
+    /// <param name="retroViewModel">The retro view model.</param>
     public MainWindowViewModel(
         INvidiaProfileService profileService,
         GlobalProfileViewModel globalProfileViewModel,
         GameProfilesViewModel gameProfilesViewModel,
         DriverUpdaterViewModel driverUpdaterViewModel,
         SettingsViewModel settingsViewModel,
-        AboutViewModel aboutViewModel)
+        AboutViewModel aboutViewModel,
+        RetroViewModel retroViewModel)
     {
         _profileService = profileService;
         GlobalProfile = globalProfileViewModel;
@@ -110,6 +117,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         DriverUpdater = driverUpdaterViewModel;
         Settings = settingsViewModel;
         About = aboutViewModel;
+        Retro = retroViewModel;
 
         // Subscribe to changes from GlobalProfile (using named handler for proper cleanup)
         GlobalProfile.PropertyChanged += OnGlobalProfilePropertyChanged;
@@ -164,6 +172,12 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         {
             _ = DriverUpdater.InitializeAsync();
         }
+
+        // Initialize retro tools on first navigation to that tab
+        if (value == 5 && Retro.AvailableVersions.Count == 0 && !Retro.IsLoading)
+        {
+            _ = Retro.InitializeAsync();
+        }
     }
 
     /// <summary>
@@ -209,6 +223,15 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     private void NavigateToAbout()
     {
         SelectedNavIndex = 4;
+    }
+
+    /// <summary>
+    /// Navigates to the retro tab.
+    /// </summary>
+    [RelayCommand]
+    private void NavigateToRetro()
+    {
+        SelectedNavIndex = 5;
     }
 
     /// <summary>
