@@ -1,0 +1,339 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:NoVidiaApp.ViewModels"
+        xmlns:views="using:NoVidiaApp.Views"
+        xmlns:conv="using:NoVidiaApp.Converters"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="850"
+        x:Class="NoVidiaApp.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="NoVidiaApp"
+        MinWidth="900" MinHeight="600"
+        Width="1280" Height="850"
+        WindowStartupLocation="CenterScreen"
+        Icon="/Assets/app-icon.png"
+        Background="{StaticResource AppBackgroundBrush}"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="-1"
+        WindowDecorations="None">
+
+    <Window.Resources>
+        <conv:IndexEqualsConverter x:Key="IndexEqualsConverter" />
+        <conv:NavIndexToBrushConverter x:Key="NavIndexToBrushConverter" />
+    </Window.Resources>
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <!-- ═══ ROOT: Title bar + body ═══ -->
+    <Grid RowDefinitions="36,*">
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- TITLE BAR                                              -->
+        <!-- Clean, minimal. App identity left, controls right.     -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="Auto,*,Auto"
+              Background="Transparent"
+              PointerPressed="TitleBar_PointerPressed">
+
+            <!-- App identity -->
+            <StackPanel Grid.Column="0"
+                        Orientation="Horizontal" Spacing="10"
+                        Margin="16,0,0,0"
+                        VerticalAlignment="Center"
+                        IsHitTestVisible="False">
+                <Image Source="/Assets/app-icon.png"
+                       Width="14" Height="14"
+                       RenderOptions.BitmapInterpolationMode="HighQuality" />
+                <TextBlock Text="NoVidiaApp"
+                           FontSize="12"
+                           FontWeight="Medium"
+                           Foreground="{StaticResource TextTertiaryBrush}"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+
+            <!-- Window controls -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                <Button Classes="icon" Width="46" Height="36" CornerRadius="0"
+                        Click="MinimizeApp"
+                        ToolTip.Tip="Minimize"
+                        AutomationProperties.Name="Minimize">
+                    <PathIcon Data="M20,14H4V10H20" Width="10" Height="10"
+                              Foreground="{StaticResource TextTertiaryBrush}" />
+                </Button>
+                <Button Classes="icon" Width="46" Height="36" CornerRadius="0"
+                        Click="MaximizeApp"
+                        ToolTip.Tip="Maximize"
+                        AutomationProperties.Name="Maximize">
+                    <Border BorderBrush="{StaticResource TextTertiaryBrush}"
+                            BorderThickness="1.2" Width="10" Height="10" />
+                </Button>
+                <Button Classes="icon" Width="46" Height="36" CornerRadius="0"
+                        Click="CloseApp" Name="CloseButton"
+                        ToolTip.Tip="Close"
+                        AutomationProperties.Name="Close">
+                    <Button.Styles>
+                        <Style Selector="Button:pointerover /template/ ContentPresenter">
+                            <Setter Property="Background" Value="{StaticResource ErrorBrush}" />
+                        </Style>
+                        <Style Selector="Button:pointerover PathIcon">
+                            <Setter Property="Foreground" Value="White" />
+                        </Style>
+                    </Button.Styles>
+                    <PathIcon Data="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"
+                              Width="10" Height="10"
+                              Foreground="{StaticResource TextTertiaryBrush}" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- BODY: Nav rail + Content                               -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <Grid Grid.Row="1" ColumnDefinitions="72,*">
+
+            <!-- ═══ NAV RAIL ═══ -->
+            <!-- Slim, icon-first. Accent indicator on active item. -->
+            <Border Grid.Column="0"
+                    Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="0,0,1,0">
+                <Grid RowDefinitions="12,Auto,*,Auto,12">
+
+                    <!-- Primary nav items -->
+                    <StackPanel Grid.Row="1" Spacing="4" Margin="8,0">
+
+                        <!-- Home / Global Profile -->
+                        <Button Classes="icon"
+                                Classes.active="{Binding SelectedNavIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=0}"
+                                Command="{Binding NavigateToGlobalCommand}"
+                                ToolTip.Tip="Global Profile"
+                                AutomationProperties.Name="Global Profile"
+                                HorizontalAlignment="Stretch"
+                                CornerRadius="10"
+                                Height="56" Padding="0">
+                            <StackPanel Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <PathIcon Data="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"
+                                          Height="20" Width="20" />
+                                <TextBlock Text="Home" FontSize="9.5"
+                                           HorizontalAlignment="Center"
+                                           FontWeight="Medium" />
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Games -->
+                        <Button Classes="icon"
+                                Classes.active="{Binding SelectedNavIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=1}"
+                                Command="{Binding NavigateToGameProfilesCommand}"
+                                ToolTip.Tip="Game Profiles"
+                                AutomationProperties.Name="Game Profiles"
+                                HorizontalAlignment="Stretch"
+                                CornerRadius="10"
+                                Height="56" Padding="0">
+                            <StackPanel Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <PathIcon Data="M21,6H3A2,2 0 0,0 1,8V16A2,2 0 0,0 3,18H21A2,2 0 0,0 23,16V8A2,2 0 0,0 21,6M21,16H3V8H21V16M6,15H8V13H10V11H8V9H6V11H4V13H6V15M13,10A2,2 0 0,0 11,12A2,2 0 0,0 13,14A2,2 0 0,0 15,12A2,2 0 0,0 13,10M17,10A2,2 0 0,0 15,12A2,2 0 0,0 17,14A2,2 0 0,0 19,12A2,2 0 0,0 17,10Z"
+                                          Height="20" Width="20" />
+                                <TextBlock Text="Games" FontSize="9.5"
+                                           HorizontalAlignment="Center"
+                                           FontWeight="Medium" />
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Driver Update -->
+                        <Button Classes="icon"
+                                Classes.active="{Binding SelectedNavIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=2}"
+                                Command="{Binding NavigateToDriverUpdaterCommand}"
+                                ToolTip.Tip="Driver Updater"
+                                AutomationProperties.Name="Driver Updater"
+                                HorizontalAlignment="Stretch"
+                                CornerRadius="10"
+                                Height="56" Padding="0">
+                            <StackPanel Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <PathIcon Data="M19,9H15V3H9V9H5L12,16L19,9M5,18V20H19V18H5Z"
+                                          Height="20" Width="20" />
+                                <TextBlock Text="Update" FontSize="9.5"
+                                           HorizontalAlignment="Center"
+                                           FontWeight="Medium" />
+                            </StackPanel>
+                        </Button>
+
+                    </StackPanel>
+
+                    <!-- Bottom nav: Settings + About -->
+                    <StackPanel Grid.Row="3" Spacing="4" Margin="8,0">
+
+                        <!-- Separator line -->
+                        <Border Height="1"
+                                Background="{StaticResource BorderBrush}"
+                                Margin="4,4,4,8" />
+
+                        <Button Classes="icon"
+                                Classes.active="{Binding SelectedNavIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=3}"
+                                Command="{Binding NavigateToSettingsCommand}"
+                                ToolTip.Tip="Settings"
+                                AutomationProperties.Name="Settings"
+                                HorizontalAlignment="Stretch"
+                                CornerRadius="10"
+                                Height="44" Padding="0">
+                            <PathIcon Data="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.04 4.95,18.95L7.44,17.95C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.68 16.04,18.34 16.56,17.95L19.05,18.95C19.27,19.04 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"
+                                      Height="18" Width="18" />
+                        </Button>
+                        <Button Classes="icon"
+                                Classes.active="{Binding SelectedNavIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=4}"
+                                Command="{Binding NavigateToAboutCommand}"
+                                ToolTip.Tip="About"
+                                AutomationProperties.Name="About"
+                                HorizontalAlignment="Stretch"
+                                CornerRadius="10"
+                                Height="44" Padding="0">
+                            <PathIcon Data="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z"
+                                      Height="16" Width="16" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ═══════════════════════════════════════════════════ -->
+            <!-- CONTENT AREA                                       -->
+            <!-- Header → Views → Footer action bar                 -->
+            <!-- ═══════════════════════════════════════════════════ -->
+            <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
+
+                <!-- ═══ HEADER ═══ -->
+                <!-- Status-first: GPU badge, driver version, refresh -->
+                <Border Grid.Row="0"
+                        Padding="28,20,28,16"
+                        Background="Transparent">
+                    <Grid ColumnDefinitions="*,Auto">
+
+                        <!-- Left: Title + status -->
+                        <StackPanel Grid.Column="0" Spacing="8">
+                            <TextBlock Text="NoVidia" Classes="h1" />
+
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <!-- GPU active badge -->
+                                <Border Classes="badge-accent"
+                                        IsVisible="{Binding IsNvidiaAvailable}">
+                                    <TextBlock Text="GPU ACTIVE"
+                                               FontSize="10"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource TextOnAccentBrush}" />
+                                </Border>
+
+                                <!-- Driver version + status dot -->
+                                <StackPanel Orientation="Horizontal" Spacing="6"
+                                            VerticalAlignment="Center">
+                                    <Ellipse Classes="status-success"
+                                             IsVisible="{Binding IsNvidiaAvailable}" />
+                                    <Ellipse Classes="status-error"
+                                             IsVisible="{Binding !IsNvidiaAvailable}" />
+                                    <TextBlock Text="{Binding DriverVersion, StringFormat='v{0}'}"
+                                               Classes="caption"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Right: Refresh -->
+                        <Button Grid.Column="1"
+                                Classes="secondary"
+                                Command="{Binding RefreshProfilesCommand}"
+                                ToolTip.Tip="Refresh All Data"
+                                AutomationProperties.Name="Refresh"
+                                Padding="10"
+                                VerticalAlignment="Top">
+                            <PathIcon Data="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z"
+                                      Width="15" Height="15" />
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- ═══ VIEWS CONTAINER ═══ -->
+                <ContentControl Grid.Row="1" Margin="28,0,28,0">
+                    <Grid>
+                        <views:GlobalProfileView
+                            DataContext="{Binding GlobalProfile}"
+                            IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectedNavIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=0}" />
+
+                        <views:GameProfilesView
+                            DataContext="{Binding GameProfiles}"
+                            IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectedNavIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=1}" />
+
+                        <views:DriverUpdaterView
+                            DataContext="{Binding DriverUpdater}"
+                            IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectedNavIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=2}" />
+
+                        <views:SettingsView
+                            DataContext="{Binding Settings}"
+                            IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectedNavIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=3}" />
+
+                        <views:AboutView
+                            DataContext="{Binding About}"
+                            IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectedNavIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=4}" />
+                    </Grid>
+                </ContentControl>
+
+                <!-- ═══ FOOTER ACTION BAR ═══ -->
+                <!-- Floating pill: status left, actions right -->
+                <Border Grid.Row="2"
+                        Margin="28,8,28,20"
+                        Background="{StaticResource SurfaceElevatedBrush}"
+                        CornerRadius="14"
+                        BoxShadow="{StaticResource ShadowLarge}"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1"
+                        Padding="20,12">
+                    <Grid ColumnDefinitions="*,Auto">
+
+                        <!-- Status message -->
+                        <StackPanel Grid.Column="0"
+                                    Orientation="Horizontal" Spacing="10"
+                                    VerticalAlignment="Center">
+                            <PathIcon Data="M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"
+                                      Foreground="{StaticResource TextTertiaryBrush}"
+                                      Width="14" Height="14" />
+                            <TextBlock Text="{Binding StatusMessage}"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       FontSize="12"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <!-- Action buttons -->
+                        <StackPanel Grid.Column="1"
+                                    Orientation="Horizontal" Spacing="8">
+                            <Button Classes="secondary"
+                                    Command="{Binding DiscardChangesCommand}"
+                                    IsEnabled="{Binding HasUnsavedChanges}"
+                                    Padding="14,7"
+                                    FontSize="12">
+                                <TextBlock Text="Discard" />
+                            </Button>
+                            <Button Classes="danger"
+                                    Command="{Binding ResetToDefaultsCommand}"
+                                    Padding="14,7"
+                                    FontSize="12">
+                                <TextBlock Text="Reset" />
+                            </Button>
+                            <Button Classes="primary"
+                                    Command="{Binding ApplyChangesCommand}"
+                                    IsEnabled="{Binding HasUnsavedChanges}"
+                                    Padding="16,7"
+                                    FontSize="12">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <PathIcon Data="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"
+                                              Width="12" Height="12"
+                                              Foreground="{StaticResource TextOnAccentBrush}" />
+                                    <TextBlock Text="Apply" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

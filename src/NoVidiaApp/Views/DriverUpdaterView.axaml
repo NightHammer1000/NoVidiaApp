@@ -1,0 +1,290 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:NoVidiaApp.ViewModels"
+             xmlns:converters="using:NoVidiaApp.Converters"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="800"
+             x:Class="NoVidiaApp.Views.DriverUpdaterView"
+             x:DataType="vm:DriverUpdaterViewModel"
+             x:CompileBindings="True">
+
+    <UserControl.Resources>
+        <converters:HtmlToTextConverter x:Key="HtmlToTextConverter" />
+    </UserControl.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- ═══ HEADER ═══ -->
+        <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,20">
+            <TextBlock Text="Driver Updater" Classes="h2" />
+            <TextBlock Text="Check for updates and manage NVIDIA GPU drivers."
+                       Classes="caption" />
+
+            <!-- Error -->
+            <Border Background="{StaticResource ErrorSurfaceBrush}"
+                    CornerRadius="8" Padding="12,8" Margin="0,8,0,0"
+                    IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               Foreground="{StaticResource ErrorBrush}"
+                               TextWrapping="Wrap" FontSize="12" />
+                    <Button Grid.Column="1" Classes="icon"
+                            Command="{Binding CheckForUpdateCommand}"
+                            ToolTip.Tip="Retry">
+                        <PathIcon Data="{StaticResource ArrowRotateClockwiseRegular}"
+                                  Foreground="{StaticResource ErrorBrush}" Width="14" Height="14" />
+                    </Button>
+                </Grid>
+            </Border>
+        </StackPanel>
+
+        <!-- ═══ CONTENT ═══ -->
+        <ScrollViewer Grid.Row="1"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="16" MaxWidth="700">
+
+                <!-- GPU Info Card -->
+                <Border Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="12" Padding="20">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Width="44" Height="44"
+                                CornerRadius="10"
+                                Background="{StaticResource SurfaceElevatedBrush}"
+                                Margin="0,0,16,0" VerticalAlignment="Center">
+                            <PathIcon Data="M4 8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8Z"
+                                      Foreground="{StaticResource AccentBrush}"
+                                      Width="22" Height="22" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                            <TextBlock Text="{Binding GpuName}"
+                                       FontWeight="SemiBold" FontSize="15" />
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Border Background="{StaticResource SurfaceOverlayBrush}"
+                                        CornerRadius="4" Padding="6,2">
+                                    <TextBlock Text="{Binding DetectedOs.Name, FallbackValue='Windows'}"
+                                               FontSize="10"
+                                               Foreground="{StaticResource TextSecondaryBrush}" />
+                                </Border>
+                                <Border Background="{StaticResource SurfaceOverlayBrush}"
+                                        CornerRadius="4" Padding="6,2">
+                                    <TextBlock Text="{Binding InstalledVersion, StringFormat='v{0}'}"
+                                               FontSize="10"
+                                               Foreground="{StaticResource TextSecondaryBrush}" />
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                        <Button Grid.Column="2" Classes="secondary"
+                                Content="Check for Updates"
+                                Command="{Binding CheckForUpdateCommand}"
+                                IsEnabled="{Binding !IsLoading}"
+                                IsVisible="{Binding !IsDownloading}"
+                                Padding="14,8" FontSize="12" />
+                    </Grid>
+                </Border>
+
+                <!-- Status & Update Card -->
+                <Border Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="12" Padding="20"
+                        IsVisible="{Binding !IsLoading}">
+                    <StackPanel Spacing="14">
+                        <!-- Status -->
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Ellipse Width="10" Height="10"
+                                     IsVisible="{Binding !IsUpdateAvailable}"
+                                     VerticalAlignment="Center">
+                                <Ellipse.Fill>
+                                    <SolidColorBrush Color="{StaticResource SuccessColor}" />
+                                </Ellipse.Fill>
+                            </Ellipse>
+                            <PathIcon Data="M12 2v6h3l-5 5-5-5h3V2h4zm-4 14h4v2H8v-2z"
+                                      Foreground="{StaticResource WarningBrush}"
+                                      IsVisible="{Binding IsUpdateAvailable}"
+                                      Width="14" Height="14" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding StatusMessage}"
+                                       FontWeight="Medium" FontSize="13"
+                                       Margin="10,0,0,0" VerticalAlignment="Center" />
+                        </Grid>
+
+                        <Separator IsVisible="{Binding IsUpdateAvailable}" />
+
+                        <!-- Update available -->
+                        <Grid ColumnDefinitions="*,Auto"
+                              IsVisible="{Binding IsUpdateAvailable}">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="NEW VERSION" Classes="micro" />
+                                <TextBlock Text="{Binding LatestVersion}"
+                                           FontSize="28" FontWeight="Bold"
+                                           Foreground="{StaticResource AccentBrush}" />
+                                <TextBlock Text="{Binding TotalSize}" Classes="caption" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="primary"
+                                    Content="Download &amp; Install"
+                                    Command="{Binding DownloadDriverCommand}"
+                                    IsVisible="{Binding !IsDownloading}"
+                                    VerticalAlignment="Center"
+                                    Padding="16,10" />
+                        </Grid>
+
+                        <!-- Release notes -->
+                        <Expander IsVisible="{Binding HasReleaseNotes}"
+                                  Header="Release Highlights"
+                                  HorizontalAlignment="Stretch" Margin="0,4,0,0">
+                            <ScrollViewer MaxHeight="180">
+                                <SelectableTextBlock Text="{Binding AvailableUpdate.ReleaseNotes, Converter={StaticResource HtmlToTextConverter}}"
+                                                     TextWrapping="Wrap"
+                                                     FontFamily="{StaticResource MonospaceFontFamily}"
+                                                     FontSize="11"
+                                                     Foreground="{StaticResource TextSecondaryBrush}" />
+                            </ScrollViewer>
+                        </Expander>
+
+                        <!-- Reinstall (versions match) -->
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Grid.IsVisible>
+                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                    <Binding Path="HasDriverAvailable" />
+                                    <Binding Path="!IsUpdateAvailable" />
+                                </MultiBinding>
+                            </Grid.IsVisible>
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="CURRENT VERSION" Classes="micro" />
+                                <TextBlock Text="{Binding LatestVersion}"
+                                           FontSize="18" FontWeight="SemiBold" />
+                                <TextBlock Text="Reinstall or switch driver type"
+                                           Classes="caption" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="secondary"
+                                    Content="Reinstall"
+                                    Command="{Binding DownloadDriverCommand}"
+                                    IsVisible="{Binding !IsDownloading}"
+                                    VerticalAlignment="Center"
+                                    Padding="14,8" FontSize="12" />
+                        </Grid>
+
+                        <!-- Download progress -->
+                        <Border IsVisible="{Binding IsDownloading}"
+                                Background="{StaticResource SurfaceElevatedBrush}"
+                                CornerRadius="8" Padding="16" Margin="0,4,0,0">
+                            <StackPanel Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Downloading..." FontWeight="Medium" FontSize="13" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding DownloadPercent, StringFormat='{}{0:F1}%'}"
+                                               Classes="caption" />
+                                </Grid>
+                                <ProgressBar Value="{Binding DownloadPercent}" Maximum="100" Height="5" />
+                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                    <TextBlock Text="{Binding DownloadedSize, StringFormat='{}{0} downloaded'}"
+                                               FontSize="10" Foreground="{StaticResource TextTertiaryBrush}" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding DownloadSpeed}"
+                                               FontSize="10" Foreground="{StaticResource TextTertiaryBrush}"
+                                               Margin="12,0" />
+                                    <Button Grid.Column="2" Classes="secondary"
+                                            Content="Cancel"
+                                            Command="{Binding CancelDownloadCommand}"
+                                            Padding="8,3" FontSize="11" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Ready to install -->
+                        <Border IsVisible="{Binding CanInstall}"
+                                Background="{StaticResource SurfaceElevatedBrush}"
+                                CornerRadius="8" Padding="16" Margin="0,4,0,0">
+                            <StackPanel Spacing="12">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="Download Complete"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource SuccessBrush}" />
+                                        <TextBlock Text="Ready to install."
+                                                   FontSize="11"
+                                                   Foreground="{StaticResource TextTertiaryBrush}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="icon"
+                                            Command="{Binding OpenDownloadFolderCommand}"
+                                            ToolTip.Tip="Open Folder">
+                                        <PathIcon Data="M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"
+                                                  Width="14" Height="14" />
+                                    </Button>
+                                </Grid>
+                                <Grid ColumnDefinitions="*,8,*">
+                                    <Button Grid.Column="0" Classes="secondary"
+                                            Content="Express Install"
+                                            Command="{Binding InstallDriverSilentCommand}"
+                                            IsEnabled="{Binding !IsInstalling}"
+                                            HorizontalAlignment="Stretch"
+                                            ToolTip.Tip="Installs automatically" />
+                                    <Button Grid.Column="2" Classes="primary"
+                                            Content="Custom Install"
+                                            Command="{Binding InstallDriverCommand}"
+                                            IsEnabled="{Binding !IsInstalling}"
+                                            HorizontalAlignment="Stretch"
+                                            ToolTip.Tip="Launches NVIDIA installer" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Blocking loading -->
+                <StackPanel IsVisible="{Binding IsLoading}"
+                            HorizontalAlignment="Center" Spacing="14" Margin="0,24">
+                    <ProgressBar IsIndeterminate="True" Width="180" />
+                    <TextBlock Text="{Binding StatusMessage}"
+                               Classes="caption" HorizontalAlignment="Center" />
+                </StackPanel>
+
+                <!-- Blocking installing -->
+                <Border IsVisible="{Binding IsInstalling}"
+                        Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="12" Padding="32">
+                    <StackPanel Spacing="14" HorizontalAlignment="Center">
+                        <ProgressBar IsIndeterminate="True" Width="200" />
+                        <TextBlock Text="{Binding StatusMessage}"
+                                   Classes="secondary" HorizontalAlignment="Center" />
+                        <TextBlock Text="Please wait while the driver is being installed..."
+                                   FontSize="11"
+                                   Foreground="{StaticResource TextTertiaryBrush}"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Preferences -->
+                <Border Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="12" Padding="20"
+                        IsVisible="{Binding !IsLoading}">
+                    <StackPanel Spacing="14">
+                        <TextBlock Text="PREFERENCES" Classes="h3" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="Driver Type" FontWeight="Medium" FontSize="13" />
+                                <TextBlock Text="{Binding DriverType}"
+                                           FontSize="11"
+                                           Foreground="{StaticResource TextTertiaryBrush}" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1"
+                                          IsChecked="{Binding PreferStudioDriver}"
+                                          OnContent="Studio"
+                                          OffContent="Game Ready"
+                                          VerticalAlignment="Center" />
+                        </Grid>
+                        <TextBlock Text="Game Ready for gaming. Studio for creative apps."
+                                   FontSize="11"
+                                   Foreground="{StaticResource TextDisabledBrush}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

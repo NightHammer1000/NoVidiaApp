@@ -1,0 +1,137 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:NoVidiaApp.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+             x:Class="NoVidiaApp.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="20" MaxWidth="640">
+
+            <!-- ═══ HEADER ═══ -->
+            <StackPanel Spacing="6">
+                <TextBlock Text="Settings" Classes="h2" />
+                <TextBlock Text="Manage startup behavior and application preferences."
+                           Classes="caption" />
+            </StackPanel>
+
+            <!-- ═══ STARTUP ═══ -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="24,20">
+                <StackPanel Spacing="20">
+                    <TextBlock Text="STARTUP"
+                               Classes="h3" />
+
+                    <!-- Start with Windows -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="3">
+                            <TextBlock Text="Start with Windows"
+                                       FontWeight="Medium" FontSize="13" />
+                            <TextBlock Text="Auto-launch via Task Scheduler (admin)"
+                                       FontSize="11"
+                                       Foreground="{StaticResource TextTertiaryBrush}" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1"
+                                      IsChecked="{Binding StartWithWindows}"
+                                      VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border Height="1" Background="{StaticResource BorderBrush}" />
+
+                    <!-- Start minimized -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="3">
+                            <TextBlock Text="Start Minimized"
+                                       FontWeight="Medium" FontSize="13" />
+                            <TextBlock Text="Launch in the background"
+                                       FontSize="11"
+                                       Foreground="{StaticResource TextTertiaryBrush}" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1"
+                                      IsChecked="{Binding StartMinimized}"
+                                      IsEnabled="{Binding StartWithWindows}"
+                                      VerticalAlignment="Center" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- ═══ WINDOW ═══ -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="24,20">
+                <StackPanel Spacing="20">
+                    <TextBlock Text="WINDOW"
+                               Classes="h3" />
+
+                    <!-- Minimize to tray -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="3">
+                            <TextBlock Text="Minimize to Tray"
+                                       FontWeight="Medium" FontSize="13" />
+                            <TextBlock Text="Minimize hides to system tray"
+                                       FontSize="11"
+                                       Foreground="{StaticResource TextTertiaryBrush}" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1"
+                                      IsChecked="{Binding MinimizeToTray}"
+                                      VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border Height="1" Background="{StaticResource BorderBrush}" />
+
+                    <!-- Close to tray -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="3">
+                            <TextBlock Text="Close to Tray"
+                                       FontWeight="Medium" FontSize="13" />
+                            <TextBlock Text="Close button minimizes instead of exiting"
+                                       FontSize="11"
+                                       Foreground="{StaticResource TextTertiaryBrush}" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1"
+                                      IsChecked="{Binding CloseToTray}"
+                                      VerticalAlignment="Center" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- ═══ DRIVER ═══ -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="24,20">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="DRIVER UPDATES"
+                               Classes="h3" />
+
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Download Location"
+                                   FontWeight="Medium" FontSize="13" />
+                        <Grid ColumnDefinitions="*,8,Auto">
+                            <TextBox Grid.Column="0"
+                                     Text="{Binding DriverDownloadPath}"
+                                     IsReadOnly="True" />
+                            <Button Grid.Column="2"
+                                    Content="Browse"
+                                    Classes="secondary"
+                                    Command="{Binding BrowseDownloadPathCommand}" />
+                        </Grid>
+                        <TextBlock Text="Where driver installers are saved"
+                                   FontSize="11"
+                                   Foreground="{StaticResource TextTertiaryBrush}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
