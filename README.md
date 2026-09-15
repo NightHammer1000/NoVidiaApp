@@ -4,7 +4,7 @@
 
 NVIDIA driver settings without the NVIDIA App. Talks directly to NvAPI, no overlay, no telemetry, no background services. Windows 10/11, NVIDIA driver 500+.
 
-Download `NoVidiaApp.exe` from [Releases](https://github.com/NightHammer1000/NoVidiaApp/releases) and run it. Single executable, no installer. Settings are written straight to the driver's profile database via NvAPI — the same surface NVIDIA Control Panel and NVIDIA Profile Inspector use, so anything you change here is what the driver actually applies to your games.
+Download `NoVidiaApp.exe` from [Releases](https://github.com/KillerPixelCrew/NoVidiaApp/releases) and run it. Single executable, no installer. Settings are written straight to the driver's profile database via NvAPI — the same surface NVIDIA Control Panel and NVIDIA Profile Inspector use, so anything you change here is what the driver actually applies to your games.
 
 The app is built around the three things people actually open the NVIDIA App or NVCP for:
 
